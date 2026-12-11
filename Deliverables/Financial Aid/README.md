@@ -36,7 +36,7 @@ Alex Morgan is a fictional first-year undergraduate and first-time Federal Direc
 4. Ask **“What is a Direct Loan Request Form?”**, then **“How much should I borrow?”** to demonstrate general guidance and staff referral.  
 5. Open **Get Help**.
 
-Detailed presenter instructions are included in `[PRESENTATION-DEMO.md](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Financial%20Aid/Campus-Aid-Compass-Dec5-v4/PRESENTATION-DEMO.md)`.
+Detailed presenter instructions are included in [PRESENTATION-DEMO.md](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Financial%20Aid/Campus-Aid-Compass-Dec5-v4/PRESENTATION-DEMO.md).
 
 **Video presentation pending. Recording owner and delivery time require team confirmation.**
 
