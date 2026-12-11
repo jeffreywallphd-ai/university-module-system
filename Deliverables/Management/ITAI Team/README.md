@@ -32,7 +32,7 @@ One major governance concern to think about when building an app is the American
 	Please note that the checklist should be reviewed and functionality tested before deployment of any products. ADA compliance is very important, and relying solely on the chatbot to listen to you is not a good idea. 
 
 
-### **[AI Harness:](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Management/ITAI%20Team/AI%20Harness%20Brief%20%26%20Implemetation%20Plan.pdf)**
+### **AI Harness:**
 
 The Portfolio Evidence and Readiness Review Harness (PERRH) was developed as a conceptual AI automation proposal to support portfolio product reviews. It helps organize documentation, identify missing or conflicting evidence, and prepare findings for human review under the executive team’s existing stage-gate process.  
 The harness was designed using current AI governance and security best practices, emphasizing limited permission, traceability, deterministic validation, and human oversight. It operates conceptually at Authority Level 2 (Prepare and Propose), meaning it would not make product advancement decisions or replace established professional authority.  
