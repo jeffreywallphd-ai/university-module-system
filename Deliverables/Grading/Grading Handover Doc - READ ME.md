@@ -1,0 +1,39 @@
+# **Project: Grading**
+
+Term: Fall 2026  
+Purpose: Create an AI based software that can help make grading more efficient
+
+# **Customer Discovery**
+
+* We started by interviewing students, graders, and faculty to learn more about current process
+
+
+# **Roadblocks**
+
+* Getting buy in from both faculty and students  
+* Concerns over if it is ethical to use AI to grade students and how to keep it fair  
+* Desire to not need a standalone solutions and the requirements for integrating with Canvas  
+* Having AI build a database for handwriting digitizing  
+* Lack of consistent templates or layouts for deliverables  
+* Competitors already established
+
+# **AI Learnings:**
+
+* Specificity Challenges \- When iterating through changes, without specifying to only change a specific aspect, and nothing else, Gemini can sometimes make changes to other areas that result in loss of function, or new formatting. This was common when requesting multiple changes at once, such as implementing the course overview page along with optimizing tab structures, leading to the inability to switch between submission items.   
+* Functionality Issues \- Text recognition for handwritten documents is still struggling to produce accurate results.   
+* Single Chat Usage \- When remaining in the original gemini chat where this prototype was built, as iterations run on, the time between prompt and response grows dramatically. A work around that helped was to export the .html code from a chat, move to a new chat in gemini, and begin with importing the code.   
+* LMS Integration \- The prototype aims to link to resources such as canvas and gradescope. This has not yet been checked for functionality, and will need looking into for future steps. 
+
+# **Next Steps:**
+
+* Focus on handwriting transcription tool to digitize handwritten assignments and create better workflow for analysis  
+* Look into what would be required to integrate into Canvas
+
+# **Our Recommendation:**
+
+	Based on feedback from current students and faculty along with the tools that are already available on campus through the center of teaching and learning, it is our team's recommendation that this product concept be sunset. The financial outcome of this product appears to be lacking since the current alternative is a more affordable option either with current available tools or student teaching assistants to help with grading. If the leadership team determines they would like to pursue the concept, the best next steps would be to focus on handwriting analysis and digitizing tools. 
+
+# **Current Prototype:** 
+
+* Prototype: [Most Recent Prototype](https://sites.google.com/mtu.edu/profgrade-ai-v4/home)  
+* Code: [university-module-system/Deliverables/Grading/ProfGrade\_AI\_Platform.html at main · jeffreywallphd-ai/university-module-system](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Grading/ProfGrade_AI_Platform.html) 
