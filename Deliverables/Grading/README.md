@@ -36,4 +36,26 @@ Purpose: Create an AI based software that can help make grading more efficient
 # **Current Prototype:** 
 
 * Prototype: [Most Recent Prototype](https://sites.google.com/mtu.edu/profgrade-ai-v4/home)  
-* Code: [university-module-system/Deliverables/Grading/ProfGrade\_AI\_Platform.html at main · jeffreywallphd-ai/university-module-system](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Grading/ProfGrade_AI_Platform.html) 
+* Code: [university-module-system/Deliverables/Grading/ProfGrade\_AI\_Platform.html at main · jeffreywallphd-ai/university-module-system](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Grading/ProfGrade_AI_Platform.html)
+
+## **Once In the Platform**
+
+* **Tab O**: Class roster management is where professors can add their students and
+the corresponding handwriting calibration sheets for their classes. Per our
+handoff document, the prototype does not yet accurately identify and extract
+handwritten submissions from student work.
+* **Tab 1**: Rubric and format setup allows professors to select the type of
+assignment to be graded and create/upload the corresponding rubric for the
+assignment. It highlights the weights for each section and an associated
+description for the success criteria.
+* **Tab 2**: Upload & Evaluation Studio allows professors to upload a student's work
+for an assignment, and ProfGrade Ai will evaluate the work against the success
+criteria. Key trust indications include ProfGrade's explanation of every
+deduction against the rubric criteria, and professors must scroll through and
+accept each suggested grade for the rubric sections before final grades are
+released.
+* **Tab 3**: Class Gradebook & Analytics shows overall student performance,
+highlighting key areas that were commonly missed in an assignment, allowing
+professors to revisit them as needed during lectures. The API Key is not yet
+validated, but the goal is that the class gradebook could directly tie into a
+Canvas course, allowing for easy release Of grades to students.
