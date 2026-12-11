@@ -28,8 +28,8 @@ The management folder contains resources supporting portfolio leadership, decisi
 
 | Resource | Description |
 |---|---|
-| [Management Startup Guide](Deliverables/Management/management_startup_guide.pdf) | Guidance for incoming portfolio leadership. |
-| [IT/AI Startup Guide](Deliverables/Management/IT_AI%20Startup%20guide.pdf) | Guidance for incoming technical leadership and architects. |
+| [Management Startup Guide](Deliverables/Management/README.md) | Guidance for incoming portfolio leadership. |
+| [IT/AI Startup Guide](Deliverables/Management/README.md) | Guidance for incoming technical leadership and architects. |
 | [Portfolio Strategy Brief](Deliverables/Management/Portfolio%20Strategy%20Brief%20-%20UPDATED.pdf) | Portfolio strategy, objectives, and investment direction. |
 | [Portfolio Roadmap](Deliverables/Management/Portfolio%20Roadmap%20Visual%20Deliverable.pdf) | Current and future portfolio direction. |
 | [Agile Portfolio Decision Framework](Deliverables/Management/Agile%20Portfolio%20Decision%20Framework.pdf) | Portfolio evaluation and decision-making processes. |
@@ -61,8 +61,8 @@ Incoming cohort members should begin with the resources relevant to their assign
 
 | Role | Recommended Starting Point |
 |---|---|
-| Portfolio Leadership | [Management Startup Guide](Deliverables/Management/management_startup_guide.pdf) |
-| IT/AI Leadership and Architects | [IT/AI Startup Guide](Deliverables/Management/IT_AI%20Startup%20guide.pdf) and [Architecture README](Architecture/README.md) |
+| Portfolio Leadership | [Management Startup Guide](Deliverables/Management/README.md)) |
+| IT/AI Leadership and Architects | [IT/AI Startup Guide](Deliverables/Management/README.md)) and [Architecture README](Architecture/README.md) |
 | Product Owners and Product Teams | Respective Product Startup Guide and associated deliverables |
 
 All teams should review the Portfolio Strategy Brief, Portfolio Roadmap, and RACI Matrix for broader organizational context.
