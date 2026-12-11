@@ -16,7 +16,7 @@ The current reviewed package is [**Campus-Aid-Compass-Dec5-v4.zip**]((https://gi
 
 For a local copy, download and extract the v4 ZIP, then open `index.html` in a browser. No installation, account, API key, or build step is required. Official external links require internet access.
 
-Keep the accompanying README, presentation notes, control panel, change summary, verification record, and team handoff together. Future public updates require access to the existing Netlify project.
+Keep the accompanying [README](Deliverables/Financial%20Aid/Campus-Aid-Compass-Dec5-v4/README.md), [presentation notes](Deliverables/Financial%20Aid/Campus-Aid-Compass-Dec5-v4/PRESENTATION-DEMO.md), control panel, [change summary](Deliverables/Financial%20Aid/Campus-Aid-Compass-Dec5-v4/CHANGE-SUMMARY.md), [verification record](Deliverables/Financial%20Aid/Campus-Aid-Compass-Dec5-v4/VERIFICATION.md), and [team handoff](Deliverables/Financial%20Aid/Campus-Aid-Compass-Dec5-v4/TEAM-HANDOFF.md) together. Future public updates require access to the existing Netlify project.
 
 ## **Main features**
 
