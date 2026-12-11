@@ -46,9 +46,9 @@
 
 # **Introduction** {#introduction}
 
-	Welcome to BA 5200\! This will serve as a guide to navigate our portfolio of product concepts, governance concepts, strategy documents, discovery findings, planning tools, and prototypes from the Fall 2026 cohort. This guide’s primary purpose is to help you understand what we are handing off to you, what each material is used for, how the materials connect, and where your cohort should begin and improve.   
-	The portfolio is intended to continue across semesters and be improved continuously. Some of this work is still exploratory and may require revisions. Treat these materials as a foundation and guidance for your work, not as permanent documentation.  
-	Our guiding principles throughout this semester were:
+Welcome to BA 5200\! This will serve as a guide to navigate our portfolio of product concepts, governance concepts, strategy documents, discovery findings, planning tools, and prototypes from the Fall 2026 cohort. This guide’s primary purpose is to help you understand what we are handing off to you, what each material is used for, how the materials connect, and where your cohort should begin and improve.   
+The portfolio is intended to continue across semesters and be improved continuously. Some of this work is still exploratory and may require revisions. Treat these materials as a foundation and guidance for your work, not as permanent documentation.  
+Our guiding principles throughout this semester were:
 
 **Solve real friction → Start simple → Invest in evidence & real value → Scale sustainably**
 
@@ -56,30 +56,30 @@ You should continue to challenge these assumptions, improve the management proce
 
 # **Portfolio Strategy** {#portfolio-strategy}
 
-	The Portfolio Strategy can be found [here](https://docs.google.com/document/d/1vdLiacNNVXlK-u843K3C9s9mQ6dCuQkKNiVJOV5z6Fo/edit?usp=sharing).
+* The Portfolio Strategy can be found [here](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Management/Portfolio%20Strategy%20Brief%20-%20UPDATED.pdf).
 
 **Mission**  
 Create cost-effective automation products that reduce waste & time, and protect campus data. The portfolio addresses recurring workflow gaps: unnecessary effort, unclear information, delayed outcomes, and complex processes across Parking, Grading, and Financial Aid.
 
 **Product Concepts**  
-Parking Services Application: Help campus users make better-informed parking decisions to reduce search time & uncertainty without unnecessary cost.
+* Parking Services Application: Help campus users make better-informed parking decisions to reduce search time & uncertainty without unnecessary cost.
 
-Grading Application: Reduce repetitive grading work & improve turnaround time while preserving instructor authority and accuracy.
+* Grading Application: Reduce repetitive grading work & improve turnaround time while preserving instructor authority and accuracy.
 
-Financial Aid Assistance: Improve accessibility, reduce fragmented information, and reduce repetition for prospective & current students.
+* Financial Aid Assistance: Improve accessibility, reduce fragmented information, and reduce repetition for prospective & current students.
 
 **Themes**  
-T1: Reduced Friction in High Effort Workflows: Streamline multi-step processes; invest in self-service and guided flows with human intervention as needed.
+* T1: Reduced Friction in High Effort Workflows: Streamline multi-step processes; invest in self-service and guided flows with human intervention as needed.
 
-T2: Accessible & Efficient Stakeholder Experiences: Help users find, understand, and act on information and feedback.
+* T2: Accessible & Efficient Stakeholder Experiences: Help users find, understand, and act on information and feedback.
 
-T3: Ethical & Secure Digital Services: Ensure privacy, security, transparency, and shared governance.
+* T3: Ethical & Secure Digital Services: Ensure privacy, security, transparency, and shared governance.
 
-T4: Cost-Conscious & Sustainable Product Delivery: Reduce total cost of ownership and pass savings to users where possible.
+* T4: Cost-Conscious & Sustainable Product Delivery: Reduce total cost of ownership and pass savings to users where possible.
 
 # **Portfolio Roadmap** {#portfolio-roadmap}
 
-The roadmap can be found [here](https://drive.google.com/drive/u/1/folders/1R4_tDUFtFn7B7ErLJ8bzbsm5rMWsQi2z).
+The roadmap can be found [here](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Management/Portfolio%20Roadmap%20Visual%20Deliverable.pdf).
 
 The next cohort should confirm access, update the Now-Next-Later view, and reconcile each roadmap with project gate status (Section V).
 
@@ -93,7 +93,7 @@ Roadmap Rule: Update at every stage gate and after material discovery findings. 
 
 # **Agile Portfolio Decision Framework** {#agile-portfolio-decision-framework}
 
-	The Agile Portfolio Decision Framework can be found [here](https://docs.google.com/document/d/1pOXnkeBIC8gYoTtd2ghZcJexVjaAy1aUGIRe-fg9OPk/edit?usp=sharing).
+The Agile Portfolio Decision Framework can be found [here]([https://docs.google.com/document/d/1pOXnkeBIC8gYoTtd2ghZcJexVjaAy1aUGIRe-fg9OPk/edit?usp=sharing](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Management/Agile%20Portfolio%20Decision%20Framework.pdf)).
 
 The portfolio uses iterative, evidence-based stage gates. Teams work in Agile increments; portfolio funding & scope decisions are made at gates using shared criteria and documented evidence.
 
@@ -120,13 +120,13 @@ Cadence: team sprint reviews & backlog refinement; PM/PO evidence and scope revi
 
 # **Current Project Gates** {#current-project-gates}
 
-	The Current Project Gates can be found [here](https://docs.google.com/spreadsheets/d/1uDZBFJ7_sfzIszEL0YoA6SW0SnyOYKbAFqI2vhCjpE0/edit?usp=sharing).
+The Current Project Gates can be found [here](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Management/Current%20Project%20Gates.xlsx).
 
 All three funded products have completed exploratory discovery. None have passed solution validation/feasibility or received product-specific cash. So, Gate 1 is complete, and Gate 2 is in planning.
 
 # **RACI Matrix & Governance Materials** {#raci-matrix-&-governance-materials}
 
-	The RACI Matrix can be found [here](https://docs.google.com/spreadsheets/d/1G0t_bDVw6oNW9128wvkdn042WicI9Kagqizh-_Ud-Lo/edit?usp=sharing).
+The RACI Matrix can be found [here](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Management/RACI%20Matrix.xlsx).
 
 This section outlines the roles and responsibilities of the portfolio leadership team and establishes how key tasks are managed. The purpose is to provide incoming leaders with a clear understanding of their responsibilities, promote accountability, and support effective collaboration. 
 
@@ -188,12 +188,12 @@ The CPO serves as the portfolio’s accountable executive for funding allocation
 
   # **Backlog Prioritization** {#backlog-prioritization}
 
-  The Backlog Prioritization can be found [here](https://docs.google.com/spreadsheets/d/1u3MSbV9yukHQz4iGIV914E-1A0EalbruvZYsOgolswc/edit?usp=sharing).
+  The Backlog Prioritization can be found [here](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Management/Backlog%20Prioritization.xlsx).
 
 
   # **Customer Discovery Insights** {#customer-discovery-insights}
 
-	Our Customer Discovery Insights can be found [here](https://docs.google.com/document/d/1xMBp7MM2_bUr0NZLjY_FuaqzanmpPZl-OU7Y-NMpPis/edit?usp=sharing).
+	Our Customer Discovery Insights can be accessed through the professor due to privacy concerns.
 
 The Customer Discovery Insights report consolidates the main de-identified findings from Fall 2026 discovery across Financial Aid, Grading, and Parking. It should be used as the primary discovery reference when reviewing customer problems, evidence confidence, roadmap assumptions, and remaining discovery needs.
 
@@ -209,8 +209,11 @@ Future cohorts should build on existing findings rather than restart discovery f
 
 # **Alternatives Analysis & Business Case Briefs** {#alternatives-analysis-&-business-case-briefs}
 
-The Alternative Analysis can be found [here](https://docs.google.com/spreadsheets/d/1woxZcgPcW-pvGJMhapASlCMtYbiV7Y0ci9wP0Amxlds/edit?usp=sharing).  
-The Business Case Reviews can be found [here](https://docs.google.com/document/d/1Ek7MCi4yHdND96kZlORwEQDsl6ynzl8hw55Ro4kTgK0/edit?tab=t.j8njdw1a8fd1).
+The Alternative Analysis can be found [here](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Management/Alternatives%20Analysis.xlsx).  
+The Business Case Reviews can be found:
+* Financial Aid [here](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Financial%20Aid/Business_Case_Brief.pdf)
+* Parking [here](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Parking/Business%20Case%20Brief%20-%20Parking.pdf)
+* Grading [here](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Grading/Grading%20Case%20Brief.pdf)
 
 The Alternatives Analysis compares materially different solution approaches against existing baselines across Financial Aid, Grading, and Parking. It supports evidence-informed investment decisions by considering stakeholder value, financial implications, technical feasibility, strategic contribution, lifecycle ownership, and material risks. Advancing, narrowing, deferring, or discontinuing a product concept are equally valid outcomes when supported by evidence.
 
@@ -228,16 +231,16 @@ Future cohorts should revisit the alternatives analysis when new evidence materi
 
 **Product Roadmaps – Template 4:**
 
-[Financial Aid Product Roadmap](https://docs.google.com/document/d/1GFDmA3rEgQRXOpframzidkoe1By_mB85ozy8KRAdnK4/edit?tab=t.0#heading=h.3n9xdu5w7kfq) \- Dec 2026
+[Financial Aid Product Roadmap](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Financial%20Aid/Roadmap.pdf) \- Dec 2026
 
-[Grading Product Roadmap](https://docs.google.com/document/d/1VyCYvH-D11hxch0MVOL2fe4jmrHwZPcXoRPVPhNLsCA/edit?tab=t.0#heading=h.c1or9kl5baac) \- Dec 2026
+[Grading Product Roadmap](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Grading/Grading%20Product%20Roadmap%20-%20Dec%202026.pdf) \- Dec 2026
 
-[Parking Product Roadmap](https://docs.google.com/document/d/1IO2M4ObXzjon3qqrlG_Gnh4JF-MuTkWKnXtwzDhGdss/edit?tab=t.0#heading=h.22e7mpie7pwp) \- Dec 2026  
+[Parking Product Roadmap](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Parking/Visual%20Roadmap%20%26%20Vison%20Document%20-%20Parking.pdf) \- Dec 2026  
  
 
 **Portfolio Roadmap \- Template 5:**
 
-[Portfolio Roadmap](https://docs.google.com/document/d/1A-TGtln6vBAQm-b9nEQtftLnYTE5K6Rn0Ft4BmlJ1-0/edit?tab=t.0#heading=h.abelfdj4jnvp) – Dec 2026
+[Portfolio Roadmap](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Management/Portfolio%20Roadmap%20Visual%20Deliverable.pdf) – Dec 2026
 
 The product roadmaps provide the current strategic direction for each product, combining product themes, evidence, confidence levels, decision gates, and recommended priorities. The portfolio roadmap consolidates these directions alongside shared dependencies, portfolio priorities, and capacity decisions.
 
@@ -253,20 +256,18 @@ Future cohorts should review the product and portfolio roadmaps together. Both s
 
 # **Prototypes, Designs, & AI/IT Guidance** {#prototypes,-designs,-&-ai/it-guidance}
 
-For product-specific prototypes, technical designs, implementation guidance, and AI/IT considerations, refer to the following Startup Guides within this document:
+For product-specific prototypes, technical designs, implementation guidance, and AI/IT considerations, refer to the following Startup Guides:
 
-* [IT/AI Startup Guide](?tab=t.7eb6atkdqdz)  
-* [Parking Startup Guide](?tab=t.1t1t1mjqym69)  
-* [Grading Startup Guide](?tab=t.u561dh6zv5xa)  
-* [Financial Aid Startup Guide](?tab=t.csflyrvv9r9q)
+* [IT/AI Startup Guide](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Management/ITAI%20Team/README.md)  
+* [Parking Startup Guide](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Parking/README.md)
+* [Grading Startup Guide](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Grading/README.md)
+* [Financial Aid Startup Guide](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Financial%20Aid/README.md)
 
 Future cohorts should review the relevant Startup Guides before continuing technical development or making architectural decisions.
 
  
 
 # **Incremental Planning & Sprint Tracking** {#incremental-planning-&-sprint-tracking}
-
-Our Incremental Planning/Sprint Tracking chart can be found [here](https://docs.google.com/spreadsheets/d/1kAUZLkqu-8OeZUg6pvBNAhx8w_F_yQ0VLNpXIAg4A9E/edit?usp=sharing).
 
 **Shared Sprint Structure**
 
