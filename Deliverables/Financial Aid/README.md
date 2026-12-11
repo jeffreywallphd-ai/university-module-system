@@ -1,4 +1,4 @@
-**STARTUP GUIDE: Financial Aid**
+# **STARTUP GUIDE: Financial Aid**
 
 ## **Purpose and current status**
 
@@ -6,13 +6,13 @@ Campus Aid Compass is an independent BA5200 classroom prototype exploring how Mi
 
 The most developed example is Federal Direct Loan acceptance, particularly the separate Direct Loan Request Form. Initial discovery included five student interviews and one interview involving two Financial Aid staff members. These interviews provided examples of difficulties and successful experiences. Comparative usability testing and measurable improvements remain to be established.
 
-The current reviewed package is [**Campus-Aid-Compass-Dec5-v4.zip**](https://drive.google.com/file/d/1nrmt8Umpw-fI8PyQVQJBfk5K2OZn6H9-/view?usp=share_link), dated December 5, 2026\.
+The current reviewed package is [**Campus-Aid-Compass-Dec5-v4.zip**]((https://github.com/jeffreywallphd-ai/university-module-system/tree/main/Deliverables/Financial%20Aid/Campus-Aid-Compass-Dec5-v4)), dated December 5, 2026\.
 
 ## **Access and startup**
 
 [Open the public prototype](https://melodic-griffin-f72bd0.netlify.app/)
 
-[Access the team’s prototype files](https://drive.google.com/drive/folders/1wLt0X6aVHClSgC0J1M_4OEVJ5zj3BzbA)
+[Access the team’s prototype files](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Financial%20Aid/Campus-Aid-Compass-Dec5-v4/index.html)
 
 For a local copy, download and extract the v4 ZIP, then open `index.html` in a browser. No installation, account, API key, or build step is required. Official external links require internet access.
 
@@ -36,7 +36,7 @@ Alex Morgan is a fictional first-year undergraduate and first-time Federal Direc
 4. Ask **“What is a Direct Loan Request Form?”**, then **“How much should I borrow?”** to demonstrate general guidance and staff referral.  
 5. Open **Get Help**.
 
-Detailed presenter instructions are included in `PRESENTATION-DEMO.md`.
+Detailed presenter instructions are included in `[PRESENTATION-DEMO.md](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Financial%20Aid/Campus-Aid-Compass-Dec5-v4/PRESENTATION-DEMO.md)`.
 
 **Video presentation pending. Recording owner and delivery time require team confirmation.**
 
