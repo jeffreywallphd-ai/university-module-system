@@ -5,7 +5,7 @@ Purpose: Create an AI based software that can help make grading more efficient
 
 # **Customer Discovery**
 
-* We started by interviewing students, graders, and faculty to learn more about current process
+* We started by interviewing students, graders, and faculty to learn more about current process. This information will be passed to you privately, so please ask the professor for that information
 
 
 # **Roadblocks**
