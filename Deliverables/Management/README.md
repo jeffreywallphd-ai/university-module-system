@@ -10,41 +10,25 @@
 
 ## 
 
-# **Table of Contents** {#table-of-contents}
+## Table of Contents
 
-[Table of Contents	1](#table-of-contents)
+- [Introduction](#introduction)
+- [Portfolio Strategy](#portfolio-strategy)
+- [Portfolio Roadmap](#portfolio-roadmap)
+- [Agile Portfolio Decision Framework](#agile-portfolio-decision-framework)
+- [Current Project Gates](#current-project-gates)
+- [RACI Matrix & Governance Materials](#raci-matrix--governance-materials)
+- [Backlog Prioritization](#backlog-prioritization)
+- [Customer Discovery Insights](#customer-discovery-insights)
+- [Alternatives Analysis & Business Case Briefs](#alternatives-analysis--business-case-briefs)
+- [Product Strategies & Roadmaps](#product-strategies--roadmaps)
+- [Prototypes, Designs, & AI/IT Guidance](#prototypes-designs--aiit-guidance)
+- [Incremental Planning & Sprint Tracking](#incremental-planning--sprint-tracking)
+- [Scrum & Agile Best Practices](#scrum--agile-best-practices)
+- [Recommended First-Week Actions](#recommended-first-week-actions)
+- [Conclusion](#conclusion)
 
-[Introduction	2](#introduction)
-
-[Portfolio Strategy	2](#portfolio-strategy)
-
-[Portfolio Roadmap	3](#portfolio-roadmap)
-
-[Agile Portfolio Decision Framework	4](#agile-portfolio-decision-framework)
-
-[Current Project Gates	5](#current-project-gates)
-
-[RACI Matrix & Governance Materials	5](#raci-matrix-&-governance-materials)
-
-[Backlog Prioritization	7](#backlog-prioritization)
-
-[Customer Discovery Insights	7](#customer-discovery-insights)
-
-[Alternatives Analysis & Business Case Briefs	8](#alternatives-analysis-&-business-case-briefs)
-
-[Product Strategies & Roadmaps	9](#product-strategies-&-roadmaps)
-
-[Prototypes, Designs, & AI/IT Guidance	10](#prototypes,-designs,-&-ai/it-guidance)
-
-[Incremental Planning & Sprint Tracking	11](#incremental-planning-&-sprint-tracking)
-
-[Scrum & Agile Best Practices	12](#scrum-&-agile-best-practices)
-
-[Recommended First-Week Actions	13](#recommended-first-week-actions)
-
-[Conclusion	14](#conclusion)
-
-# **Introduction** {#introduction}
+## Introduction
 
 Welcome to BA 5200\! This will serve as a guide to navigate our portfolio of product concepts, governance concepts, strategy documents, discovery findings, planning tools, and prototypes from the Fall 2026 cohort. This guide’s primary purpose is to help you understand what we are handing off to you, what each material is used for, how the materials connect, and where your cohort should begin and improve.   
 The portfolio is intended to continue across semesters and be improved continuously. Some of this work is still exploratory and may require revisions. Treat these materials as a foundation and guidance for your work, not as permanent documentation.  
@@ -54,7 +38,7 @@ Our guiding principles throughout this semester were:
 
 You should continue to challenge these assumptions, improve the management process, and make decisions on what the evidence and problem domain support. Please keep in mind that the following information is based on the work our teams accomplished as of the end of our semester and may not reflect the current environment. To navigate this guide, there will be a document linked to each section following this one containing information on each topic.
 
-# **Portfolio Strategy** {#portfolio-strategy}
+## Portfolio Strategy
 
 * The Portfolio Strategy can be found [here](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Management/Portfolio%20Strategy%20Brief%20-%20UPDATED.pdf).
 
@@ -77,7 +61,7 @@ Create cost-effective automation products that reduce waste & time, and protect 
 
 * T4: Cost-Conscious & Sustainable Product Delivery: Reduce total cost of ownership and pass savings to users where possible.
 
-# **Portfolio Roadmap** {#portfolio-roadmap}
+## Portfolio Roadmap
 
 The roadmap can be found [here](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Management/Portfolio%20Roadmap%20Visual%20Deliverable.pdf).
 
@@ -91,7 +75,7 @@ The next cohort should confirm access, update the Now-Next-Later view, and recon
 
 Roadmap Rule: Update at every stage gate and after material discovery findings. This is an evidence-informed planning tool and not a fixed commitment.
 
-# **Agile Portfolio Decision Framework** {#agile-portfolio-decision-framework}
+## Agile Portfolio Decision Framework
 
 The Agile Portfolio Decision Framework can be found [here]([https://docs.google.com/document/d/1pOXnkeBIC8gYoTtd2ghZcJexVjaAy1aUGIRe-fg9OPk/edit?usp=sharing](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Management/Agile%20Portfolio%20Decision%20Framework.pdf)).
 
@@ -118,13 +102,13 @@ At each gate, review strategic alignment, evidence strength, stakeholder value, 
 
 Cadence: team sprint reviews & backlog refinement; PM/PO evidence and scope reviews; portfolio stage-gate reviews with executive team & middle management; any cash release requires documented need and CEO’s approval.
 
-# **Current Project Gates** {#current-project-gates}
+## Current Project Gates
 
 The Current Project Gates can be found [here](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Management/Current%20Project%20Gates.xlsx).
 
 All three funded products have completed exploratory discovery. None have passed solution validation/feasibility or received product-specific cash. So, Gate 1 is complete, and Gate 2 is in planning.
 
-# **RACI Matrix & Governance Materials** {#raci-matrix-&-governance-materials}
+## RACI Matrix & Governance Materials
 
 The RACI Matrix can be found [here](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Management/RACI%20Matrix.xlsx).
 
@@ -186,12 +170,12 @@ The CPO serves as the portfolio’s accountable executive for funding allocation
 * Coordinate with the rest of the executive team & middle management to keep portfolio decisions consistent and documented.
 
 
-  # **Backlog Prioritization** {#backlog-prioritization}
+## Backlog Prioritization
 
   The Backlog Prioritization can be found [here](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Management/Backlog%20Prioritization.xlsx).
 
 
-  # **Customer Discovery Insights** {#customer-discovery-insights}
+## Customer Discovery Insights
 
 	Our Customer Discovery Insights can be accessed through the professor due to privacy concerns.
 
@@ -207,7 +191,7 @@ Supporting evidence should remain in the respective product team folders, with i
 
 Future cohorts should build on existing findings rather than restart discovery from zero. However, these findings should not be treated as permanent conclusions or proof of solution viability. New evidence should be incorporated when it materially changes the understanding of customer problems, stakeholder value, or product priorities.
 
-# **Alternatives Analysis & Business Case Briefs** {#alternatives-analysis-&-business-case-briefs}
+## Alternatives Analysis & Business Case Briefs
 
 The Alternative Analysis can be found [here](https://github.com/jeffreywallphd-ai/university-module-system/blob/main/Deliverables/Management/Alternatives%20Analysis.xlsx).  
 The Business Case Reviews can be found:
@@ -227,7 +211,7 @@ Financial projections should be treated as decision-support estimates rather tha
 
 Future cohorts should revisit the alternatives analysis when new evidence materially changes expected stakeholder value, financial assumptions, feasibility, ownership, or risk. Previously rejected or deferred alternatives should be reconsidered only when the original decision conditions have materially changed.
 
-# **Product Strategies & Roadmaps** {#product-strategies-&-roadmaps}
+## Product Strategies & Roadmaps
 
 **Product Roadmaps – Template 4:**
 
@@ -254,7 +238,7 @@ The roadmaps follow a **Now, Next, and Later** structure rather than fixed proje
 
 Future cohorts should review the product and portfolio roadmaps together. Both should be updated when new evidence materially changes product value, feasibility, risk, or portfolio priorities.
 
-# **Prototypes, Designs, & AI/IT Guidance** {#prototypes,-designs,-&-ai/it-guidance}
+## Prototypes, Designs, & AI/IT Guidance
 
 For product-specific prototypes, technical designs, implementation guidance, and AI/IT considerations, refer to the following Startup Guides:
 
@@ -267,7 +251,7 @@ Future cohorts should review the relevant Startup Guides before continuing techn
 
  
 
-# **Incremental Planning & Sprint Tracking** {#incremental-planning-&-sprint-tracking}
+## Incremental Planning & Sprint Tracking
 
 **Shared Sprint Structure**
 
@@ -287,7 +271,7 @@ The Fall 2026 chart should serve as a reusable planning framework rather than a 
 
 See next Section XIV – Scrum & Agile Best Practices for further guidance on organizational collaboration and team autonomy.
 
-# **Scrum & Agile Best Practices** {#scrum-&-agile-best-practices}
+## Scrum & Agile Best Practices
 
 The following practices and lessons from Fall 2026 apply to individual product teams, the Product Management Group, and collaboration across the organization.
 
@@ -333,7 +317,7 @@ Future cohorts should regularly evaluate working practices at both product-team 
 * Frequently prioritize tasks based on value & realistic expectations.
 
 
-  # **Recommended First-Week Actions** {#recommended-first-week-actions}
+## Recommended First-Week Actions
 
   **Days 1-2**  
 - [ ] Read Startup Guide Intro along with Sections 2-4.  
@@ -366,7 +350,7 @@ Future cohorts should regularly evaluate working practices at both product-team 
 - [ ] Schedule the first portfolio gate review.  
 - [ ] Update the Startup Guide with any changes needed.
 
-  # **Conclusion** {#conclusion}
+## Conclusion
 
   This guide serves as a foundation, and not a permanent document. The Fall 2026 cohort produced a portfolio strategy, customer discovery insights, prioritization tools, governance materials, and guidance for prototypes and AI/IT. The next cohort should challenge our assumptions, improve the management process, and make decisions based on evidence and the problem domain.
 
