@@ -31,7 +31,7 @@ Purpose: Create an AI based software that can help make grading more efficient
 
 # **Our Recommendation:**
 
-	Based on feedback from current students and faculty along with the tools that are already available on campus through the center of teaching and learning, it is our team's recommendation that this product concept be sunset. The financial outcome of this product appears to be lacking since the current alternative is a more affordable option either with current available tools or student teaching assistants to help with grading. If the leadership team determines they would like to pursue the concept, the best next steps would be to focus on handwriting analysis and digitizing tools. 
+* Based on feedback from current students and faculty along with the tools that are already available on campus through the center of teaching and learning, it is our team's recommendation that this product concept be sunset. The financial outcome of this product appears to be lacking since the current alternative is a more affordable option either with current available tools or student teaching assistants to help with grading. If the leadership team determines they would like to pursue the concept, the best next steps would be to focus on handwriting analysis and digitizing tools. 
 
 # **Current Prototype:** 
 
