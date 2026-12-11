@@ -1,0 +1,3480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HuskyParkAI — Smart Campus Mobility | Michigan Technological University</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Leaflet.js CSS & JS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <!-- Chart.js for AI Hourly Campus Demand Forecast -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b0f17;
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .mtu-gold { color: #FFCD00; }
+    .bg-mtu-gold { background-color: #FFCD00; }
+    .border-mtu-gold { border-color: #FFCD00; }
+
+    /* Responsive Map Viewport (Full Clean Canvas Height) */
+    #map {
+      height: calc(100vh - 64px);
+      min-height: 540px;
+      width: 100%;
+      z-index: 1;
+      background: #0f172a;
+    }
+
+    @media (max-width: 640px) {
+      #map {
+        height: calc(100vh - 108px);
+        min-height: 480px;
+      }
+    }
+
+    .leaflet-container {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    .leaflet-control-attribution {
+      font-size: 10px !important;
+      background: rgba(15, 23, 42, 0.88) !important;
+      color: #cbd5e1 !important;
+      border-top-left-radius: 8px;
+      padding: 2px 6px !important;
+    }
+
+    .leaflet-control-attribution a {
+      color: #FFCD00 !important;
+    }
+
+    /* Custom Parking Lot Pill Marker */
+    .lot-marker-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 10px;
+      line-height: 1.08;
+      padding: 3px 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+      border: 2px solid #ffffff;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .lot-marker-badge:hover,
+    .lot-marker-badge.active-pin {
+      transform: scale(1.24) translateY(-2px);
+      z-index: 999 !important;
+      box-shadow: 0 0 0 3px #FFCD00, 0 8px 22px rgba(0, 0, 0, 0.92);
+    }
+
+    /* Official MTU Building Directory Badge */
+    .bldg-pin {
+      background: rgba(15, 23, 42, 0.92);
+      color: #FFCD00;
+      border: 1.5px solid rgba(255, 205, 0, 0.85);
+      border-radius: 6px;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 5px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+    }
+
+    /* Hide scrollbars on horizontal filter ribbons */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom dark scrollbar */
+    .dark-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .dark-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .dark-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    .dark-scroll::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Frosted Dark Glass Overlay Panels */
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.93);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Custom Range Slider Styling */
+    input[type="range"] {
+      accent-color: #FFCD00;
+    }
+
+    /* ===================================================================== */
+    /* ADA COMPLIANT UI MODES: FONT SCALING & COLOR THEME OVERRIDES          */
+    /* ===================================================================== */
+    html {
+      font-size: 16px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    html.font-small { font-size: 14px; }   /* 87.5% */
+    html.font-normal { font-size: 16px; }  /* 100%  */
+    html.font-large { font-size: 18px; }   /* 112.5% */
+
+    /* Light Mode Theme — Full App Coverage */
+    html.theme-light body {
+      background-color: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+    html.theme-light header,
+    html.theme-light .bg-slate-950,
+    html.theme-light .bg-slate-950\/98,
+    html.theme-light .bg-slate-950\/95,
+    html.theme-light .bg-slate-950\/90,
+    html.theme-light .bg-slate-950\/85,
+    html.theme-light .bg-slate-950\/80,
+    html.theme-light .bg-slate-950\/70,
+    html.theme-light .bg-\[\#0f172a\] {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+    html.theme-light .bg-slate-900,
+    html.theme-light .bg-slate-900\/95,
+    html.theme-light .bg-slate-900\/90,
+    html.theme-light .bg-slate-900\/80,
+    html.theme-light .bg-\[\#090d16\] {
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+    }
+    html.theme-light .bg-slate-800,
+    html.theme-light .bg-slate-800\/90,
+    html.theme-light .bg-slate-800\/80 {
+      background-color: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    html.theme-light .hover\:bg-slate-800:hover,
+    html.theme-light .hover\:bg-slate-700:hover,
+    html.theme-light .hover\:bg-slate-900:hover {
+      background-color: #cbd5e1 !important;
+    }
+    html.theme-light .glass-panel {
+      background: rgba(255, 255, 255, 0.96) !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14) !important;
+    }
+    html.theme-light input,
+    html.theme-light select {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.theme-light .text-white,
+    html.theme-light .text-slate-200,
+    html.theme-light .text-slate-300 {
+      color: #0f172a !important;
+    }
+    html.theme-light .text-slate-400,
+    html.theme-light .text-slate-500 {
+      color: #475569 !important;
+    }
+    html.theme-light .border-slate-800,
+    html.theme-light .border-slate-800\/90,
+    html.theme-light .border-slate-800\/80,
+    html.theme-light .border-slate-700,
+    html.theme-light .border-slate-700\/80,
+    html.theme-light .border-slate-600 {
+      border-color: #cbd5e1 !important;
+    }
+    html.theme-light .mtu-gold {
+      color: #b45309 !important;
+    }
+    html.theme-light .text-emerald-300,
+    html.theme-light .text-emerald-400 {
+      color: #047857 !important;
+    }
+    html.theme-light .text-sky-300,
+    html.theme-light .text-sky-400 {
+      color: #0369a1 !important;
+    }
+    html.theme-light .text-amber-300,
+    html.theme-light .text-yellow-300,
+    html.theme-light .text-yellow-400 {
+      color: #b45309 !important;
+    }
+    html.theme-light .text-purple-300,
+    html.theme-light .text-purple-400 {
+      color: #6d28d9 !important;
+    }
+    html.theme-light .text-rose-300,
+    html.theme-light .text-rose-400 {
+      color: #be123c !important;
+    }
+    html.theme-light .text-teal-300 {
+      color: #0f766e !important;
+    }
+    html.theme-light .text-orange-300 {
+      color: #c2410c !important;
+    }
+    html.theme-light .bg-mtu-gold,
+    html.theme-light .bg-emerald-500,
+    html.theme-light .bg-sky-400 {
+      color: #0f172a !important;
+    }
+    html.theme-light .bg-emerald-950 {
+      background-color: #ecfdf5 !important;
+      color: #065f46 !important;
+      border-color: #6ee7b7 !important;
+    }
+    html.theme-light .text-emerald-100,
+    html.theme-light .text-emerald-200 {
+      color: #065f46 !important;
+    }
+    html.theme-light .bldg-pin {
+      background: rgba(255, 255, 255, 0.95) !important;
+      color: #0f172a !important;
+      border-color: #0f172a !important;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22) !important;
+    }
+    html.theme-light .leaflet-control-attribution {
+      background: rgba(255, 255, 255, 0.92) !important;
+      color: #334155 !important;
+    }
+    html.theme-light .leaflet-control-attribution a {
+      color: #b45309 !important;
+    }
+    html.theme-light .leaflet-control-zoom a {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.theme-light .dark-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+    }
+    html.theme-light .dark-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* High Contrast Dark Mode (WCAG AAA) */
+    html.theme-hc body,
+    html.theme-hc header,
+    html.theme-hc .bg-slate-950,
+    html.theme-hc .bg-slate-950\/95,
+    html.theme-hc .bg-slate-900,
+    html.theme-hc .bg-slate-900\/95,
+    html.theme-hc .bg-slate-900\/90,
+    html.theme-hc .glass-panel {
+      background-color: #000000 !important;
+      background: #000000 !important;
+      color: #ffffff !important;
+      border-color: #FFCD00 !important;
+    }
+    html.theme-hc .bg-slate-800,
+    html.theme-hc .bg-slate-800\/90 {
+      background-color: #111111 !important;
+      color: #ffffff !important;
+      border: 1px solid #FFCD00 !important;
+    }
+    html.theme-hc .border-slate-800,
+    html.theme-hc .border-slate-700 {
+      border-color: #FFCD00 !important;
+    }
+    html.theme-hc .text-slate-300,
+    html.theme-hc .text-slate-400 {
+      color: #f8fafc !important;
+    }
+
+    /* Colorblind Safe Focus Rings */
+    html.theme-cb *:focus-visible {
+      outline: 3px solid #56B4E9 !important;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- PREFERRED LOT EXIT ALERT BANNER (POPS WHEN CAR LEAVES STARRED LOT)    -->
+  <!-- ===================================================================== -->
+  <div
+    id="preferred-exit-banner"
+    class="hidden bg-emerald-950 border-b border-emerald-400/60 px-4 py-2 text-xs text-emerald-100 shadow-lg z-[60]"
+  >
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded bg-emerald-400 text-slate-950 font-black uppercase tracking-wider text-[10px] animate-pulse">
+          Spot Opened!
+        </span>
+        <span id="preferred-exit-text" class="font-bold">
+          A vehicle just exited your preferred Lot 17L — 14 spots now available.
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          onclick="jumpToLatestAlertLot()"
+          class="px-2.5 py-1 rounded-lg bg-mtu-gold text-slate-950 font-extrabold hover:bg-yellow-300 transition"
+        >
+          View on Map
+        </button>
+        <button
+          onclick="dismissPreferredBanner()"
+          class="px-2 py-1 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-emerald-200 font-semibold transition"
+        >
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ADA DISPLAY & CONTRAST PREFERENCES MODAL                              -->
+  <!-- ===================================================================== -->
+  <div
+    id="ada-display-modal"
+    class="hidden fixed inset-0 z-[1200] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+    onclick="if (event.target === this) toggleAdaModal(false)"
+  >
+    <div class="w-full max-w-md bg-[#0f172a] border border-slate-700 rounded-3xl p-6 shadow-2xl text-white">
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-3 mb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-400 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-extrabold text-white leading-tight">Display &amp; Contrast Preferences</h2>
+            <p class="text-xs text-slate-400 mt-0.5">ADA Compliant UI Modes</p>
+          </div>
+        </div>
+        <button
+          onclick="toggleAdaModal(false)"
+          aria-label="Close Display Preferences"
+          class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition text-sm"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Color Theme Modes (2x2 Grid) -->
+      <div class="mb-5">
+        <div class="text-xs font-bold text-slate-300 mb-2.5">Color Theme Modes:</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            onclick="setAdaTheme('dark')"
+            data-theme-btn="dark"
+            class="ada-theme-btn flex items-center gap-2 px-3.5 py-3 rounded-2xl bg-[#090d16] border border-slate-700 text-xs font-extrabold text-white transition text-left"
+          >
+            <span>🌙</span>
+            <span>Dark (Default)</span>
+          </button>
+
+          <button
+            onclick="setAdaTheme('light')"
+            data-theme-btn="light"
+            class="ada-theme-btn flex items-center gap-2 px-3.5 py-3 rounded-2xl bg-slate-100 border border-slate-300 text-xs font-extrabold text-slate-900 transition text-left"
+          >
+            <span>☀️</span>
+            <span style="color:#0f172a;">Light Mode</span>
+          </button>
+
+          <button
+            onclick="setAdaTheme('hc')"
+            data-theme-btn="hc"
+            class="ada-theme-btn flex items-center gap-2 px-3.5 py-3 rounded-2xl bg-black border-2 border-amber-400 text-xs font-extrabold text-amber-300 transition text-left"
+          >
+            <span>⚡</span>
+            <span>High Contrast Dark</span>
+          </button>
+
+          <button
+            onclick="setAdaTheme('cb')"
+            data-theme-btn="cb"
+            class="ada-theme-btn flex items-center gap-2 px-3.5 py-3 rounded-2xl bg-[#09131d] border-2 border-emerald-400 text-xs font-extrabold text-emerald-300 transition text-left"
+          >
+            <span>👁️</span>
+            <span>Colorblind Safe</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Font Scaling (3-Button Row) -->
+      <div class="pt-4 border-t border-slate-800">
+        <div class="text-xs font-bold text-slate-300 mb-2.5">Font Scaling:</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            onclick="setAdaFontScale('small')"
+            data-font-btn="small"
+            class="ada-font-btn py-2.5 px-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 transition"
+          >
+            Small (87.5%)
+          </button>
+          <button
+            onclick="setAdaFontScale('normal')"
+            data-font-btn="normal"
+            class="ada-font-btn py-2.5 px-2 rounded-xl bg-slate-900 border-2 border-emerald-400 text-xs font-extrabold text-white transition"
+          >
+            Normal (100%)
+          </button>
+          <button
+            onclick="setAdaFontScale('large')"
+            data-font-btn="large"
+            class="ada-font-btn py-2.5 px-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 transition"
+          >
+            Large (112.5%)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION HEADER & 5 CLEAN TABS                                  -->
+  <!-- ===================================================================== -->
+  <header class="bg-slate-950/95 border-b border-slate-800 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+
+      <!-- Brand & MTU Identity -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-mtu-gold text-slate-950 font-black flex items-center justify-center text-xs shadow flex-shrink-0">
+          MTU
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
+              HuskyPark<span class="mtu-gold">AI</span>
+            </h1>
+            <span class="hidden xl:inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex-shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              2026 Verified
+            </span>
+          </div>
+          <p class="text-[10.5px] text-slate-400 truncate">
+            Michigan Tech &bull; Smart Campus Mobility
+          </p>
+        </div>
+      </div>
+
+      <!-- 5 Clean Navigation Tabs in Exact Order -->
+      <nav class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 overflow-x-auto no-scrollbar max-w-full" role="tablist">
+        <button
+          onclick="switchTab('map')"
+          id="tab-btn-map"
+          role="tab"
+          aria-selected="true"
+          class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-mtu-gold text-slate-950 shadow whitespace-nowrap"
+        >
+          🛰️ Satellite Map
+        </button>
+        <button
+          onclick="switchTab('parkmobile')"
+          id="tab-btn-parkmobile"
+          role="tab"
+          aria-selected="false"
+          class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all whitespace-nowrap flex items-center gap-1"
+        >
+          🅿️ ParkMobile
+          <span id="nav-active-session-dot" class="hidden w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        </button>
+        <button
+          onclick="switchTab('directory')"
+          id="tab-btn-directory"
+          role="tab"
+          aria-selected="false"
+          class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all whitespace-nowrap"
+        >
+          📋 2026 Lot Directory
+        </button>
+        <button
+          onclick="switchTab('forecast')"
+          id="tab-btn-forecast"
+          role="tab"
+          aria-selected="false"
+          class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all whitespace-nowrap"
+        >
+          📈 AI Forecast &amp; Shuttles
+        </button>
+        <button
+          onclick="switchTab('assistance')"
+          id="tab-btn-assistance"
+          role="tab"
+          aria-selected="false"
+          class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all whitespace-nowrap flex items-center gap-1"
+        >
+          🛠️ MTU Motorist Assistance
+        </button>
+      </nav>
+
+      <!-- Weather & Time Travel Button, ADA Display Button & Live Open Counter -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          onclick="toggleWeatherPanel()"
+          id="btn-weather-toggle"
+          class="px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/40 text-xs font-bold transition flex items-center gap-1.5"
+          title="Open Keweenaw Weather & Time Travel Simulator"
+        >
+          <span id="header-weather-icon">☀️</span>
+          <span id="bar-time-summary" class="hidden md:inline">11:15 AM</span>
+          <span class="md:hidden">Weather</span>
+        </button>
+
+        <button
+          onclick="toggleAdaModal(true)"
+          id="btn-ada-display"
+          class="px-2.5 py-1.5 rounded-xl bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-400/40 text-xs font-bold transition flex items-center gap-1"
+          title="Display & Contrast Preferences (ADA Compliant UI Modes)"
+        >
+          <span>♿</span>
+          <span class="hidden sm:inline">ADA</span>
+        </button>
+
+        <div class="hidden xl:flex items-center gap-2 text-xs bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-1">
+          <div>
+            <div class="text-[9.5px] uppercase tracking-wider text-slate-400 font-semibold leading-none">Open Now</div>
+            <div class="font-extrabold text-emerald-400 text-xs mt-0.5" id="header-open-count">-- / --</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- COLLAPSIBLE WEATHER & TIME TRAVEL INTERACTIVE PANEL                 -->
+    <!-- =================================================================== -->
+    <div id="weather-timetravel-panel" class="hidden bg-slate-950/98 border-t border-sky-500/40 px-3 sm:px-4 py-3.5 shadow-2xl">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+
+        <!-- Left 6 Cols: 4 Keweenaw Weather Condition Buttons -->
+        <div class="lg:col-span-6">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300">
+              🌨️ Houghton / Keweenaw Weather Conditions
+            </span>
+            <span class="text-[11px] text-slate-400" id="weather-impact-badge">0% snow bank loss &bull; Normal walk times</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button
+              onclick="setWeatherCondition('clear')"
+              data-weather="clear"
+              class="weather-btn p-2.5 rounded-xl border-2 border-mtu-gold bg-slate-900 text-left transition"
+            >
+              <div class="text-base mb-0.5">☀️</div>
+              <div class="text-xs font-extrabold text-white leading-tight">Clear / Dry Roads</div>
+              <div class="text-[10px] text-emerald-400 mt-0.5">0% penalty</div>
+            </button>
+            <button
+              onclick="setWeatherCondition('snow6')"
+              data-weather="snow6"
+              class="weather-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900/80 hover:border-slate-500 text-left transition"
+            >
+              <div class="text-base mb-0.5">🌨️</div>
+              <div class="text-xs font-extrabold text-white leading-tight">Lake-Effect Snow (6&quot;)</div>
+              <div class="text-[10px] text-amber-300 mt-0.5">-14% stalls &bull; +2m walk</div>
+            </button>
+            <button
+              onclick="setWeatherCondition('blizzard')"
+              data-weather="blizzard"
+              class="weather-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900/80 hover:border-slate-500 text-left transition"
+            >
+              <div class="text-base mb-0.5">❄️</div>
+              <div class="text-xs font-extrabold text-white leading-tight">Heavy Blizzard / Snow Ban</div>
+              <div class="text-[10px] text-rose-400 mt-0.5">-24% stalls &bull; Snow Ban</div>
+            </button>
+            <button
+              onclick="setWeatherCondition('slush')"
+              data-weather="slush"
+              class="weather-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900/80 hover:border-slate-500 text-left transition"
+            >
+              <div class="text-base mb-0.5">🌧️</div>
+              <div class="text-xs font-extrabold text-white leading-tight">Rain / Freeze-Thaw Slush</div>
+              <div class="text-[10px] text-sky-300 mt-0.5">-6% stalls &bull; +1m walk</div>
+            </button>
+          </div>
+          <p id="weather-advisory-text" class="text-[11px] text-slate-300 mt-2 bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5">
+            ☀️ Clear Keweenaw conditions: All campus lots and stairways open at full plowed capacity.
+          </p>
+        </div>
+
+        <!-- Right 6 Cols: Interactive Time Travel Slider & 7 Presets -->
+        <div class="lg:col-span-6">
+          <div class="flex items-center justify-between mb-2">
+            <label for="timetravel-slider" class="text-xs font-extrabold uppercase tracking-wider text-mtu-gold">
+              ⏱️ Campus Time Travel Simulator
+            </label>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-black text-white bg-slate-800 px-2.5 py-0.5 rounded-lg border border-slate-700" id="timetravel-readout">
+                11:15 AM (Peak Rush)
+              </span>
+              <button
+                onclick="toggleWeatherPanel()"
+                class="text-xs text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800"
+                title="Close Panel"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <!-- 7 Quick Time Travel Preset Buttons -->
+          <div class="flex flex-wrap gap-1.5 mb-2.5">
+            <button onclick="setTimeTravelMinutes(360)" data-mins="360" class="tt-preset-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">6:00 AM</button>
+            <button onclick="setTimeTravelMinutes(480)" data-mins="480" class="tt-preset-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">8:00 AM</button>
+            <button onclick="setTimeTravelMinutes(675)" data-mins="675" class="tt-preset-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-mtu-gold text-slate-950 transition">11:15 AM Peak</button>
+            <button onclick="setTimeTravelMinutes(780)" data-mins="780" class="tt-preset-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">1:00 PM</button>
+            <button onclick="setTimeTravelMinutes(960)" data-mins="960" class="tt-preset-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">4:00 PM</button>
+            <button onclick="setTimeTravelMinutes(1140)" data-mins="1140" class="tt-preset-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">7:00 PM</button>
+            <button onclick="setTimeTravelMinutes(150)" data-mins="150" class="tt-preset-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-rose-300 border border-rose-500/30 hover:bg-slate-700 transition">2:30 AM Overnight</button>
+          </div>
+
+          <input
+            type="range"
+            id="timetravel-slider"
+            min="0"
+            max="1425"
+            step="15"
+            value="675"
+            oninput="setTimeTravelMinutes(Number(this.value))"
+            class="w-full cursor-pointer"
+          />
+          <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+            <span>12:00 AM (Overnight Ban 2–7 AM)</span>
+            <span>8:00 AM</span>
+            <span>12:00 PM</span>
+            <span>5:00 PM</span>
+            <span>11:45 PM</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 1: CLEAN SATELLITE MAP WITH CLICK-DOWN FILTER MENU                -->
+  <!-- ===================================================================== -->
+  <main id="view-map" class="relative flex-1">
+    <div id="map"></div>
+
+    <!-- Sleek Top-Left Unified Map Toolbar + Click-Down Filter Dropdown -->
+    <div id="map-controls-wrapper" class="absolute top-3 left-3 z-[450] flex flex-col gap-2 max-w-[calc(100%-1.5rem)]">
+
+      <!-- Compact Single-Row Action Bar -->
+      <div class="glass-panel rounded-2xl p-1.5 flex items-center gap-1.5 shadow-xl w-fit">
+        <button
+          onclick="setBaseLayer('satellite')"
+          id="btn-layer-sat"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-mtu-gold text-slate-950 transition"
+        >
+          🛰️ Satellite
+        </button>
+        <button
+          onclick="setBaseLayer('street')"
+          id="btn-layer-str"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-slate-800 transition"
+        >
+          🗺️ Street
+        </button>
+
+        <div class="h-5 w-px bg-slate-700 mx-0.5"></div>
+
+        <!-- Primary Click-Down Filter & Map Layers Dropdown Trigger -->
+        <button
+          onclick="toggleMapFilterDropdown()"
+          id="btn-map-filter-dropdown"
+          aria-expanded="false"
+          class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition flex items-center gap-1.5"
+        >
+          <span>🔽</span>
+          <span id="filter-dropdown-label">Filters: All Lots (23)</span>
+          <span id="filter-dropdown-caret" class="text-[10px] text-slate-400 transition-transform">▼</span>
+        </button>
+      </div>
+
+      <!-- Click-Down Filter & Map Layers Popover Menu -->
+      <div
+        id="map-filter-dropdown"
+        class="hidden glass-panel rounded-2xl p-4 shadow-2xl w-80 sm:w-96 border border-slate-700 space-y-3.5 text-xs"
+      >
+        <!-- Section 1: Permit Category Filter -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-mtu-gold">Permit Category</span>
+            <button onclick="resetAllMapFilters()" class="text-[11px] text-slate-400 hover:text-white underline">Reset</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5" id="permit-filters">
+            <button
+              onclick="setPermitFilter('ALL')"
+              data-filter="ALL"
+              id="pill-all-lots"
+              class="filter-pill px-2.5 py-2 rounded-xl font-extrabold bg-mtu-gold text-slate-950 text-left transition"
+            >
+              All Lots (23)
+            </button>
+            <button
+              onclick="setPermitFilter('Commuter')"
+              data-filter="Commuter"
+              class="filter-pill px-2.5 py-2 rounded-xl font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 flex items-center gap-1.5 transition"
+            >
+              <span class="w-2.5 h-2.5 rounded-sm inline-block swatch-commuter shrink-0" style="background:#16a34a;"></span>
+              <span>Commuter</span>
+            </button>
+            <button
+              onclick="setPermitFilter('Resident')"
+              data-filter="Resident"
+              class="filter-pill px-2.5 py-2 rounded-xl font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 flex items-center gap-1.5 transition"
+            >
+              <span class="w-2.5 h-2.5 rounded-sm inline-block swatch-resident shrink-0" style="background:#2563eb;"></span>
+              <span>Resident</span>
+            </button>
+            <button
+              onclick="setPermitFilter('Guaranteed')"
+              data-filter="Guaranteed"
+              class="filter-pill px-2.5 py-2 rounded-xl font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 flex items-center gap-1.5 transition"
+            >
+              <span class="w-2.5 h-2.5 rounded-sm inline-block swatch-guaranteed shrink-0" style="background:#9333ea;"></span>
+              <span>Guaranteed</span>
+            </button>
+            <button
+              onclick="setPermitFilter('Visitor')"
+              data-filter="Visitor"
+              class="filter-pill px-2.5 py-2 rounded-xl font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 flex items-center gap-1.5 transition"
+            >
+              <span class="w-2.5 h-2.5 rounded-sm inline-block swatch-visitor shrink-0" style="background:#facc15;"></span>
+              <span>Visitor / Meter</span>
+            </button>
+            <button
+              onclick="setPermitFilter('TwoHrFlex')"
+              data-filter="TwoHrFlex"
+              class="filter-pill px-2.5 py-2 rounded-xl font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 flex items-center gap-1.5 transition"
+            >
+              <span class="w-2.5 h-2.5 rounded-sm inline-block swatch-twohrflex shrink-0" style="background:#f97316;"></span>
+              <span>2-Hr / Flex</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Section 2: Accessibility Filter -->
+        <div class="pt-3 border-t border-slate-800">
+          <button
+            onclick="toggleAdaStallsFilter()"
+            id="pill-ada-filter"
+            class="w-full px-3 py-2 rounded-xl font-bold bg-slate-800 text-sky-300 border border-sky-500/30 hover:bg-slate-700 flex items-center justify-between transition"
+          >
+            <span class="flex items-center gap-1.5"><span>♿</span><span>ADA Accessible Stalls Only</span></span>
+            <span id="ada-filter-state-badge" class="text-[10px] uppercase px-2 py-0.5 rounded bg-slate-900 text-slate-400">OFF</span>
+          </button>
+        </div>
+
+        <!-- Section 3: Campus Zone Quick-Zoom -->
+        <div class="pt-3 border-t border-slate-800">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Jump to Campus Zone</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="flyToZone(47.1156, -88.5450, 15); toggleMapFilterDropdown(false);" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-white transition">
+              Full Campus
+            </button>
+            <button onclick="flyToZone(47.1185, -88.5485, 17); toggleMapFilterDropdown(false);" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-white transition">
+              Academic Core
+            </button>
+            <button onclick="flyToZone(47.1165, -88.5415, 17); toggleMapFilterDropdown(false);" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-white transition">
+              Wads / McNair / 10E
+            </button>
+            <button onclick="flyToZone(47.1112, -88.5468, 16); toggleMapFilterDropdown(false);" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-white transition">
+              SDC / Lots 22–24
+            </button>
+            <button onclick="flyToZone(47.1132, -88.5382, 16); toggleMapFilterDropdown(false);" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-white transition">
+              Daniell Heights
+            </button>
+          </div>
+        </div>
+
+        <!-- Section 4: Satellite Overlays & Pin Verifier -->
+        <div class="pt-3 border-t border-slate-800 space-y-2">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Map Overlays &amp; Tools</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button
+              onclick="toggleLabels()"
+              id="btn-toggle-labels"
+              class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-emerald-300 border border-emerald-500/30 transition"
+            >
+              Roads: ON
+            </button>
+            <button
+              onclick="toggleBuildings()"
+              id="btn-toggle-bldgs"
+              class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-amber-300 border border-amber-500/30 transition"
+            >
+              Bldgs: ON
+            </button>
+            <button
+              onclick="togglePinInspector()"
+              id="btn-pin-inspector"
+              class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 transition"
+            >
+              <span id="pin-inspector-label">Drag Pin: OFF</span>
+            </button>
+          </div>
+
+          <!-- Inline Pin GPS Readout when Drag Pin is active -->
+          <div id="pin-inspector-card" class="hidden bg-slate-950/90 border border-amber-400/40 rounded-xl p-2.5">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-extrabold text-mtu-gold text-[11px]">Pin GPS Verifier</span>
+              <button onclick="resetSavedPins()" class="text-[10px] text-slate-400 hover:text-white underline">Reset Pins</button>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span id="inspected-coords-readout" class="font-mono text-emerald-400 text-[11px]">47.11635, -88.54460</span>
+              <button onclick="copyInspectedCoords()" class="px-2 py-0.5 rounded bg-mtu-gold text-slate-950 font-bold text-[10.5px]">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom-Left Compact Collapsible Legend Pill -->
+    <div class="hidden sm:flex flex-col items-start gap-2 absolute bottom-5 left-3 z-[400]">
+      <div id="map-legend-popover" class="hidden glass-panel rounded-2xl p-3 shadow-xl max-w-xs">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-mtu-gold">2026 Permit Legend</span>
+          <button onclick="toggleMapLegend()" class="text-xs text-slate-400 hover:text-white">✕</button>
+        </div>
+        <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px] text-slate-200">
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded swatch-commuter" style="background:#16a34a;"></span>Commuter</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded swatch-resident" style="background:#2563eb;"></span>Resident</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded swatch-guaranteed" style="background:#9333ea;"></span>Guaranteed</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded swatch-visitor" style="background:#facc15;"></span>Visitor / Meter</div>
+          <div class="flex items-center gap-1.5 col-span-2"><span class="w-3 h-3 rounded swatch-twohrflex" style="background:#f97316;"></span>2-Hr (Orange) / Flex 10W (Olive)</div>
+        </div>
+      </div>
+
+      <button
+        onclick="toggleMapLegend()"
+        class="glass-panel hover:bg-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-200 shadow-lg flex items-center gap-1.5 transition"
+      >
+        <span>🎨</span>
+        <span>Map Legend</span>
+      </button>
+    </div>
+
+    <!-- Right Floating Lot Detail Card (Clean & Compact) -->
+    <aside
+      id="lot-detail-card"
+      class="absolute bottom-3 right-3 sm:top-3 sm:bottom-auto z-[400] w-[calc(100%-1.5rem)] sm:w-[355px] glass-panel rounded-2xl p-3.5 shadow-2xl border border-slate-700/80 transition-all max-h-[62vh] sm:max-h-[calc(100vh-92px)] overflow-y-auto dark-scroll"
+    >
+      <div id="lot-detail-content">
+        <!-- Populated dynamically by selectLot() -->
+      </div>
+    </aside>
+
+    <!-- Reopen Lot Detail Card Pill -->
+    <button
+      id="btn-reopen-detail"
+      onclick="toggleDetailCardVisibility(true)"
+      class="hidden absolute bottom-4 right-3 z-[400] bg-mtu-gold text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow-xl border border-slate-900"
+    >
+      📋 Show Lot Details
+    </button>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 2: DEDICATED PARKMOBILE TAB                                       -->
+  <!-- ===================================================================== -->
+  <section id="view-parkmobile" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-6">
+
+      <!-- Left 7 Columns: ParkMobile Interactive Session Builder -->
+      <div class="lg:col-span-7 bg-slate-900/95 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-800">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 font-black flex items-center justify-center text-lg shadow">
+              P
+            </div>
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white">ParkMobile &mdash; Michigan Tech Campus</h2>
+              <p class="text-xs text-slate-400">Official Pay-by-Zone Visitor Meters &amp; Daily Digital Passes</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            24/7 Mobile Pay Active
+          </span>
+        </div>
+
+        <!-- Quick Official MTU Zone Shortcut Pills -->
+        <div class="mb-5">
+          <div class="text-xs font-bold text-slate-300 mb-2">Quick Select Official MTU ParkMobile Zones:</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button onclick="selectParkMobilePreset('19', '19014')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left transition">
+              <div class="text-[11px] font-black text-yellow-400">Zone #19014</div>
+              <div class="text-xs font-bold text-white">Lot 19 (Core Pay Lot)</div>
+              <div class="text-[10px] text-slate-400">$1.50/hr &bull; ME-EM/Chem</div>
+            </button>
+            <button onclick="selectParkMobilePreset('22', '19013')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left transition">
+              <div class="text-[11px] font-black text-emerald-400">Zone #19013</div>
+              <div class="text-xs font-bold text-white">Lot 22 (SDC Visitor)</div>
+              <div class="text-[10px] text-emerald-300 font-semibold">First 2 Hours FREE</div>
+            </button>
+            <button onclick="selectParkMobilePreset('23', '19023')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left transition">
+              <div class="text-[11px] font-black text-emerald-400">Zone #19023</div>
+              <div class="text-xs font-bold text-white">Lot 23 (Gates Tennis)</div>
+              <div class="text-[10px] text-emerald-300 font-semibold">First 2 Hours FREE</div>
+            </button>
+            <button onclick="selectParkMobilePreset('4', '19010')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left transition">
+              <div class="text-[11px] font-black text-yellow-400">Zone #19010</div>
+              <div class="text-xs font-bold text-white">Lot 4 (Hillside Meters)</div>
+              <div class="text-[10px] text-slate-400">$1.50/hr &bull; West End</div>
+            </button>
+            <button onclick="selectParkMobilePreset('DH-V4V5', '19018')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left transition">
+              <div class="text-[11px] font-black text-yellow-400">Zone #19018</div>
+              <div class="text-xs font-bold text-white">Daniell Heights V4/V5</div>
+              <div class="text-[10px] text-slate-400">$1.50/hr &bull; Woodmar Dr</div>
+            </button>
+            <button onclick="selectParkMobilePreset('12-MUB', '19016')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left transition">
+              <div class="text-[11px] font-black text-orange-400">Zone #19016</div>
+              <div class="text-xs font-bold text-white">Lot 12 (MUB 2-Hr Strip)</div>
+              <div class="text-[10px] text-slate-400">2-Hr Limit &bull; US-41</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Form Fields -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+          <div>
+            <label for="pm-lot-select" class="block text-xs font-bold text-slate-300 mb-1.5">Selected Campus Lot</label>
+            <select
+              id="pm-lot-select"
+              onchange="onParkMobileLotChange(this.value)"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:border-mtu-gold"
+            ></select>
+          </div>
+          <div>
+            <label for="pm-zone-input" class="block text-xs font-bold text-slate-300 mb-1.5">ParkMobile Zone #</label>
+            <input
+              type="text"
+              id="pm-zone-input"
+              value="19014"
+              oninput="recalculateParkMobileCost()"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-black text-mtu-gold focus:outline-none focus:border-mtu-gold"
+            />
+          </div>
+          <div>
+            <label for="pm-plate-input" class="block text-xs font-bold text-slate-300 mb-1.5">License Plate &amp; State</label>
+            <input
+              type="text"
+              id="pm-plate-input"
+              value="MI - HUSKY26"
+              placeholder="e.g. MI - ABC1234"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold uppercase text-white focus:outline-none focus:border-mtu-gold"
+            />
+          </div>
+          <div>
+            <label for="pm-duration-select" class="block text-xs font-bold text-slate-300 mb-1.5">Parking Duration</label>
+            <select
+              id="pm-duration-select"
+              onchange="recalculateParkMobileCost()"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:border-mtu-gold"
+            >
+              <option value="30">30 Minutes</option>
+              <option value="60" selected>1 Hour (60 Mins)</option>
+              <option value="120">2 Hours (120 Mins)</option>
+              <option value="240">4 Hours (Half Day)</option>
+              <option value="480">All Day Visitor Pass (8 Hours)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Rate Summary & Start Button -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs text-slate-400" id="pm-rate-rule">Standard Meter Rate: $0.25 / 10 min ($1.50/hr) + $0.45 app fee</div>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span class="text-2xl font-black text-white" id="pm-total-price">$1.95</span>
+              <span class="text-xs text-emerald-400 font-semibold" id="pm-lot-avail-note">Lot 19 has 5 open stalls</span>
+            </div>
+          </div>
+          <button
+            onclick="startParkMobileSession()"
+            class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition whitespace-nowrap"
+          >
+            🅿️ Start Parking Session
+          </button>
+        </div>
+      </div>
+
+      <!-- Right 5 Columns: Live Active Session Timer & Recent Receipts -->
+      <div class="lg:col-span-5 space-y-5">
+        <!-- Active Session Card -->
+        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <h3 class="text-base font-extrabold text-white mb-3 flex items-center justify-between">
+            <span>Active Parking Session</span>
+            <span id="pm-session-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">
+              No Active Timer
+            </span>
+          </h3>
+
+          <div id="pm-no-session-box" class="bg-slate-950/70 border border-dashed border-slate-700 rounded-xl p-5 text-center">
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Select any lot on the <strong>Satellite Map</strong> and click <strong>ParkMobile &mdash; Park in Lot</strong>, or choose a zone on the left to start a live countdown session.
+            </p>
+          </div>
+
+          <div id="pm-active-session-box" class="hidden bg-emerald-950/40 border border-emerald-500/40 rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between">
+              <div>
+                <div class="text-[11px] font-bold uppercase text-emerald-300" id="pm-active-zone-label">Zone #19014 &bull; Lot 19</div>
+                <div class="text-base font-extrabold text-white" id="pm-active-lot-name">Lot 19 (Central Visitor Pay Lot)</div>
+                <div class="text-xs text-slate-300 mt-0.5">Plate: <strong id="pm-active-plate" class="text-mtu-gold">MI - HUSKY26</strong></div>
+              </div>
+              <div class="text-right">
+                <div class="text-2xl font-black font-mono text-emerald-400" id="pm-countdown-display">01:00:00</div>
+                <div class="text-[10px] text-slate-400 uppercase">Time Remaining</div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2 border-t border-emerald-500/20">
+              <button
+                onclick="extendParkMobileSession(15)"
+                class="flex-1 py-2 px-3 rounded-xl bg-mtu-gold hover:bg-yellow-300 text-slate-950 font-extrabold text-xs transition"
+              >
+                +15 Min Extend ($0.40)
+              </button>
+              <button
+                onclick="endParkMobileSession()"
+                class="py-2 px-3 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-bold text-xs transition"
+              >
+                End Session
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Session History / Receipts -->
+        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <h3 class="text-sm font-extrabold text-white mb-2.5">Recent Campus Parking Receipts</h3>
+          <div id="pm-history-list" class="space-y-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="font-bold text-white">Zone #19014 &bull; Lot 19</div>
+                <div class="text-slate-400">MI - HUSKY26 &bull; 60 mins</div>
+              </div>
+              <span class="font-extrabold text-emerald-400">$1.95 Paid</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 3: OFFICIAL 2026 LOT DIRECTORY (5 PERMIT CATEGORIES ONLY)         -->
+  <!-- ===================================================================== -->
+  <section id="view-directory" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white">Official 2026 MTU Student &amp; Visitor Lot Directory</h2>
+        <p class="text-xs sm:text-sm text-slate-400">
+          Verified Commuter, Resident, Guaranteed, Visitor/Meter, and 2-Hr/Flex lots across Michigan Tech.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <input
+          type="text"
+          id="dir-search"
+          oninput="renderDirectory()"
+          placeholder="Search lot # (e.g. 17L, 10E, 24, 19) or building..."
+          class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-mtu-gold w-64"
+        />
+        <select
+          id="dir-sort"
+          onchange="renderDirectory()"
+          class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-mtu-gold"
+        >
+          <option value="avail">Sort: Most Open Spots</option>
+          <option value="lot">Sort: Lot Number (A&ndash;Z)</option>
+          <option value="walk">Sort: Shortest Walk to Core</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Category Summary KPI Strip (Strictly the 5 Categories) -->
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] text-slate-400">Commuter (10E, 17L, 24, 29, 32)</div>
+        <div class="text-lg font-extrabold text-emerald-400 mt-0.5" id="kpi-commuter">--</div>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] text-slate-400">Resident (4, 17U, 21U/L, 23, 26, 31R, DH)</div>
+        <div class="text-lg font-extrabold text-sky-400 mt-0.5" id="kpi-resident">--</div>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] text-slate-400">Guaranteed (34, 35, V6)</div>
+        <div class="text-lg font-extrabold text-purple-400 mt-0.5" id="kpi-guaranteed">--</div>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] text-slate-400">Visitor / Meter (19, 22, 95, V4/V5)</div>
+        <div class="text-lg font-extrabold text-yellow-400 mt-0.5" id="kpi-visitor">--</div>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 col-span-2 sm:col-span-1">
+        <div class="text-[11px] text-slate-400">2-Hr / Flex (Lot 12, Lot 10W)</div>
+        <div class="text-lg font-extrabold text-orange-400 mt-0.5" id="kpi-twohr">--</div>
+      </div>
+    </div>
+
+    <!-- Directory Grid -->
+    <div id="directory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-6"></div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 4: AI FORECAST, LIVE AI TRAFFIC CAMERA & HUSKY SHUTTLES           -->
+  <!-- ===================================================================== -->
+  <section id="view-forecast" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+    <div class="space-y-6 pb-8">
+
+      <!-- TOP ROW: LIVE AI VISION CAMERA + PREFERRED LOT EXIT NOTIFICATIONS -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left 7 Cols: Live AI Traffic Flow Camera -->
+        <div class="lg:col-span-7 bg-slate-900/95 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[10px] font-extrabold uppercase">
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span>
+                  Live AI Vision Feed
+                </span>
+                <h2 class="text-base sm:text-lg font-extrabold text-white" id="cam-title">
+                  Lot 17L &mdash; AI Stall &amp; Traffic Flow Camera
+                </h2>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5" id="cam-subtitle">
+                YOLOv8 Edge Detection &bull; Counting open stalls &amp; entry/exit lane flow in real time
+              </p>
+            </div>
+
+            <select
+              id="cam-lot-select"
+              onchange="setCameraLot(this.value)"
+              class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-mtu-gold focus:outline-none focus:border-mtu-gold"
+            ></select>
+          </div>
+
+          <!-- Interactive AI Vision Canvas -->
+          <div class="relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950">
+            <canvas id="aiCameraCanvas" width="720" height="330" class="w-full h-60 sm:h-72 block"></canvas>
+
+            <!-- Live HUD Overlay -->
+            <div class="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-950/85 border border-slate-700 text-[11px] font-extrabold text-emerald-400" id="cam-hud-open">
+                OPEN STALLS: 12 / 135
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-950/85 border border-slate-700 text-[11px] font-bold text-slate-200" id="cam-hud-flow">
+                Traffic Flow: 4 exits / 10m
+              </span>
+            </div>
+
+            <!-- Interactive Car Enter / Leave Simulation Buttons -->
+            <div class="absolute bottom-2.5 right-2.5 flex items-center gap-2">
+              <button
+                onclick="simulateCameraVehicleEvent('leave')"
+                class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg transition"
+              >
+                🚗 Simulate Car Leaving (+1 Spot)
+              </button>
+              <button
+                onclick="simulateCameraVehicleEvent('enter')"
+                class="px-3 py-1.5 rounded-lg bg-slate-800/95 hover:bg-slate-700 text-white font-bold text-xs border border-slate-600 shadow-lg transition"
+              >
+                🚙 Car Entering (-1)
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Action to Park in the Camera's Selected Lot -->
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-slate-400" id="cam-weather-note">
+              Camera AI confidence: 98.4% &bull; Updated every 2 seconds
+            </span>
+            <div class="flex items-center gap-2">
+              <button
+                onclick="jumpToLotOnSatellite(cameraLotId)"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold transition"
+              >
+                🛰️ View Lot on Map
+              </button>
+              <button
+                onclick="openParkMobileForLot(cameraLotId)"
+                class="px-3 py-1.5 rounded-lg bg-mtu-gold hover:bg-yellow-300 text-slate-950 font-extrabold transition"
+              >
+                🅿️ Park in Lot <span id="cam-park-btn-lot">17L</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Preferred Lot Exit Notifications & Watchlist -->
+        <div class="lg:col-span-5 bg-slate-900/95 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="text-base font-extrabold text-white">🔔 Preferred Lot Exit Alerts</h3>
+              <button
+                onclick="toggleSoundAlert()"
+                id="btn-sound-alert"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 transition"
+              >
+                🔊 Chime: ON
+              </button>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">
+              Star your preferred lots below. Whenever our AI camera detects a car leaving one of your preferred lots, you receive an instant spot-opened alert.
+            </p>
+
+            <!-- Starred Preferred Lots Toggle Pills -->
+            <div class="mb-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Your Watchlist (Click to Toggle):</div>
+              <div class="flex flex-wrap gap-1.5" id="preferred-lots-pills"></div>
+            </div>
+
+            <!-- Live Exit Event Feed -->
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Live AI Camera Exit Log:</div>
+            <div id="exit-alert-log" class="space-y-2 max-h-44 overflow-y-auto dark-scroll pr-1 text-xs"></div>
+          </div>
+
+          <button
+            onclick="triggerTestPreferredExit()"
+            class="mt-4 w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-mtu-gold hover:text-slate-950 text-white font-extrabold text-xs border border-slate-700 transition"
+          >
+            ⚡ Test Preferred Lot Exit Alert Now
+          </button>
+        </div>
+      </div>
+
+      <!-- MIDDLE ROW: MTU HUSKY SHUTTLE LIVE ARRIVAL TIMES -->
+      <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">🚌 MTU Husky Shuttle &mdash; Live Campus Route Schedule</h2>
+            <p class="text-xs text-slate-400">
+              Real-time shuttle arrival countdowns connecting Commuter Lots (10E, 24, 32) &amp; Daniell Heights to the Academic Core
+            </p>
+          </div>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            Free with HuskyCard &bull; Mon&ndash;Fri Service
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5" id="shuttle-routes-grid"></div>
+      </div>
+
+      <!-- BOTTOM ROW: AI HOURLY DEMAND CHART -->
+      <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">AI Hourly Campus Parking Occupancy Forecast</h2>
+            <p class="text-xs text-slate-400">
+              Projected demand across Commuter, Resident Hall, and Visitor / Meter lots (adjusted for current weather)
+            </p>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-mtu-gold/15 text-mtu-gold border border-mtu-gold/30">
+            Peak Rush: 9:30 AM &ndash; 2:30 PM
+          </span>
+        </div>
+        <div class="h-64">
+          <canvas id="forecastChart"></canvas>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 5: MTU MOTORIST ASSISTANCE (FREE ON-CAMPUS EMERGENCY SERVICES)    -->
+  <!-- ===================================================================== -->
+  <section id="view-assistance" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+    <div class="bg-[#0f172a] border border-rose-500/30 rounded-3xl p-5 sm:p-7 shadow-2xl">
+
+      <!-- Top Header matching provided screenshot -->
+      <div class="flex flex-wrap items-start justify-between gap-4 pb-5 mb-5 border-b border-slate-800">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-400/30 text-rose-400 flex items-center justify-center text-2xl shrink-0">
+            🔧
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-tight">MTU Motorist Assistance</h2>
+            <p class="text-xs sm:text-sm font-semibold text-rose-400 mt-0.5">Free On-Campus Emergency Vehicle Services</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl px-3.5 py-2 text-xs">
+          <div class="text-slate-400 text-[10.5px] uppercase font-bold">Active Map Lot Pin</div>
+          <div class="font-extrabold text-mtu-gold mt-0.5" id="assist-selected-lot-badge">Lot 17L (Wads Lower Commuter)</div>
+        </div>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-300 mb-4">
+        Select required service for dispatch to your current lot pin:
+      </p>
+
+      <!-- 2x2 Emergency Vehicle Service Grid matching provided screenshot -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+        <button
+          onclick="selectAssistanceService('Battery Jump')"
+          data-service="Battery Jump"
+          class="assist-service-card p-5 rounded-2xl bg-[#090d16] border-2 border-amber-400 text-left hover:bg-slate-900 transition shadow-lg"
+        >
+          <div class="text-2xl mb-2">⚡</div>
+          <div class="text-base font-extrabold text-white">Battery Jump</div>
+          <div class="text-xs text-slate-400 mt-0.5">Free 12V Boost</div>
+        </button>
+
+        <button
+          onclick="selectAssistanceService('Tire Inflation')"
+          data-service="Tire Inflation"
+          class="assist-service-card p-5 rounded-2xl bg-[#090d16] border border-slate-800 hover:border-sky-400 text-left hover:bg-slate-900 transition shadow-lg"
+        >
+          <div class="text-2xl mb-2">🧭</div>
+          <div class="text-base font-extrabold text-white">Tire Inflation</div>
+          <div class="text-xs text-slate-400 mt-0.5">Portable Air Compressor</div>
+        </button>
+
+        <button
+          onclick="selectAssistanceService('Snow Shovel Out')"
+          data-service="Snow Shovel Out"
+          class="assist-service-card p-5 rounded-2xl bg-[#090d16] border border-slate-800 hover:border-sky-400 text-left hover:bg-slate-900 transition shadow-lg"
+        >
+          <div class="text-2xl mb-2">❄️</div>
+          <div class="text-base font-extrabold text-white">Snow Shovel Out</div>
+          <div class="text-xs text-slate-400 mt-0.5">Winter Bank Clearance</div>
+        </button>
+
+        <button
+          onclick="selectAssistanceService('Key Lockout')"
+          data-service="Key Lockout"
+          class="assist-service-card p-5 rounded-2xl bg-[#090d16] border border-slate-800 hover:border-emerald-400 text-left hover:bg-slate-900 transition shadow-lg"
+        >
+          <div class="text-2xl mb-2">🔑</div>
+          <div class="text-base font-extrabold text-white">Key Lockout</div>
+          <div class="text-xs text-slate-400 mt-0.5">Public Safety Service</div>
+        </button>
+      </div>
+
+      <!-- Direct MTU Public Safety Line Banner matching screenshot -->
+      <div class="bg-[#090d16] border border-slate-800 rounded-2xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 mb-5">
+        <span class="text-xs sm:text-sm font-semibold text-slate-300">Direct MTU Public Safety Line:</span>
+        <a
+          href="tel:9064872216"
+          class="text-sm sm:text-base font-black text-mtu-gold underline decoration-2 underline-offset-4 hover:text-yellow-300 transition"
+        >
+          (906) 487-2216
+        </a>
+      </div>
+
+      <!-- Interactive Dispatch Request Form -->
+      <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 sm:p-5">
+        <h3 class="text-sm font-extrabold text-white mb-3">Send Dispatch Pin to MTU Transportation Services &amp; Public Safety</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div>
+            <label for="assist-lot-select" class="block text-[11px] font-bold text-slate-400 mb-1">Campus Parking Lot</label>
+            <select
+              id="assist-lot-select"
+              onchange="onAssistLotChange(this.value)"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-mtu-gold"
+            ></select>
+          </div>
+          <div>
+            <label for="assist-vehicle-input" class="block text-[11px] font-bold text-slate-400 mb-1">Vehicle Color, Make &amp; Plate</label>
+            <input
+              type="text"
+              id="assist-vehicle-input"
+              placeholder="e.g. Silver Subaru Outback • HUSKY26"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-mtu-gold"
+            />
+          </div>
+          <div>
+            <label for="assist-phone-input" class="block text-[11px] font-bold text-slate-400 mb-1">Callback Cell Number</label>
+            <input
+              type="tel"
+              id="assist-phone-input"
+              placeholder="(906) 555-0199"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-mtu-gold"
+            />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs text-slate-400">
+            Selected Service: <strong id="assist-chosen-service-label" class="text-mtu-gold">Battery Jump</strong>
+            &bull; GPS Pin: <span id="assist-gps-readout" class="font-mono text-slate-300">47.11635, -88.54460</span>
+          </div>
+          <button
+            onclick="submitMotoristAssistance()"
+            class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-xs sm:text-sm shadow-lg transition"
+          >
+            🚨 Request Free On-Campus Dispatch
+          </button>
+        </div>
+
+        <!-- Live Dispatch Confirmation Box -->
+        <div id="assist-dispatch-status" class="hidden mt-4 p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs text-emerald-100"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC: VERIFIED 2026 MTU LOTS, ADA, WEATHER, CAMERA & PM   -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. VERIFIED 2026 MTU PARKING LOTS (STRICTLY THE 5 PERMIT CATEGORIES)
+    // =========================================================================
+    const BASE_MTU_LOTS = [
+      // 1) COMMUTER STUDENT LOTS (GREEN) — Lots 10E, 17L, 24, 29, 32
+      {
+        id: '10E',
+        name: 'Lot 10E (East Hall Commuter)',
+        category: 'Commuter',
+        permitLabel: 'Commuter Student Lot (Green)',
+        lat: 47.11655,
+        lng: -88.53765,
+        capacity: 210,
+        adaStalls: 6,
+        baseOcc: 0.64,
+        walkMin: 6,
+        pmZone: null,
+        adjacentBldgs: 'East Hall (119), Rozsa Center (10), East McNair (40)',
+        street: 'Hwy US-41 / Woodland Rd East',
+        extras: 'Husky Shuttle East Campus Stop',
+        notes: 'East half of Lot 10 designated for Green Commuter permits. Watch divider signage separating 10E (Green) from 10W (Flex).'
+      },
+      {
+        id: '17L',
+        name: 'Lot 17L (Wads Lower Commuter)',
+        category: 'Commuter',
+        permitLabel: 'Commuter Student Lot (Green)',
+        lat: 47.11635,
+        lng: -88.54460,
+        capacity: 135,
+        adaStalls: 5,
+        baseOcc: 0.90,
+        walkMin: 3,
+        pmZone: null,
+        adjacentBldgs: 'Wadsworth Hall (37), Fisher Hall (15), Dillman Hall (14)',
+        street: 'South of Hwy US-41 / East of MacInnes Dr',
+        extras: 'Motorcycle (M) at NW corner',
+        notes: 'Closest commuter lot to the academic core. Lower north tier is Green Commuter; upper south tier (17U) is Blue Resident.'
+      },
+      {
+        id: '24',
+        name: 'Lot 24 (SDC Main Commuter)',
+        category: 'Commuter',
+        permitLabel: 'Commuter Student Lot (Green)',
+        lat: 47.11015,
+        lng: -88.54765,
+        capacity: 380,
+        adaStalls: 12,
+        baseOcc: 0.56,
+        walkMin: 9,
+        pmZone: null,
+        adjacentBldgs: 'Student Development Complex (24), Gates Tennis Center (50)',
+        street: 'MacInnes Dr & Sharon Ave',
+        extras: 'Direct Husky Shuttle Hub to MUB & Rekhi',
+        notes: 'Largest commuter lot on south campus with reliable open stalls and direct Husky Shuttle service.'
+      },
+      {
+        id: '29',
+        name: 'Lot 29 (SDC North Commuter)',
+        category: 'Commuter',
+        permitLabel: 'Commuter Student Lot (Green)',
+        lat: 47.11325,
+        lng: -88.54530,
+        capacity: 75,
+        adaStalls: 3,
+        baseOcc: 0.84,
+        walkMin: 6,
+        pmZone: null,
+        adjacentBldgs: 'Student Development Complex (24), Daniell Heights (32)',
+        street: 'MacInnes Dr (East side)',
+        extras: '',
+        notes: 'Mid-campus Green Commuter lot located between Daniell Heights Apartments and the SDC.'
+      },
+      {
+        id: '32',
+        name: 'Lot 32 (Daniell Heights North)',
+        category: 'Commuter',
+        permitLabel: 'Commuter Student Lot (Green)',
+        lat: 47.11405,
+        lng: -88.54555,
+        capacity: 115,
+        adaStalls: 4,
+        baseOcc: 0.78,
+        walkMin: 5,
+        pmZone: null,
+        adjacentBldgs: 'Daniell Heights Apartments (32), U.S. Forest Service',
+        street: 'MacInnes Dr & Upland Rd',
+        extras: 'Husky Shuttle Stop on MacInnes Dr',
+        notes: 'Mid-campus Green Commuter lot east of MacInnes Dr and north of Daniell Heights.'
+      },
+
+      // 2) RESIDENT HALL LOTS (BLUE) — Lots 4, 17U, 21L, 21U, 23, 26, 31R, DH 1800-1900, DH 2000-2100
+      {
+        id: '4',
+        name: 'Lot 4 (Hillside / McNair Resident)',
+        category: 'Resident',
+        permitLabel: 'Resident Hall Lot (Blue) + Meters',
+        lat: 47.11535,
+        lng: -88.54055,
+        capacity: 165,
+        adaStalls: 6,
+        baseOcc: 0.86,
+        walkMin: 5,
+        pmZone: '19010',
+        adjacentBldgs: 'Hillside Place (48), West McNair (38), East McNair (40)',
+        street: 'Upland Rd & Woodmar Dr',
+        extras: 'ParkMobile Zone #19010 on west end',
+        notes: 'Serves McNair Hall and Hillside Place residents; west strip includes 24-hr ParkMobile visitor meters.'
+      },
+      {
+        id: '17U',
+        name: 'Lot 17U (Wads Upper Resident)',
+        category: 'Resident',
+        permitLabel: 'Resident Hall Lot (Blue)',
+        lat: 47.11602,
+        lng: -88.54475,
+        capacity: 150,
+        adaStalls: 5,
+        baseOcc: 0.89,
+        walkMin: 3,
+        pmZone: null,
+        adjacentBldgs: 'Wadsworth Hall (37)',
+        street: 'North of Upland Rd / East of MacInnes Dr',
+        extras: '',
+        notes: 'Upper residential tier directly south of Lot 17L for Wadsworth Hall residents.'
+      },
+      {
+        id: '21L',
+        name: 'Lot 21L (Forestry North Lower)',
+        category: 'Resident',
+        permitLabel: 'Resident Hall Lot (Blue)',
+        lat: 47.11510,
+        lng: -88.55085,
+        capacity: 190,
+        adaStalls: 6,
+        baseOcc: 0.81,
+        walkMin: 5,
+        pmZone: null,
+        adjacentBldgs: 'U.J. Noblet Forestry Building (18)',
+        street: 'South of Lot 26 / West of Forestry',
+        extras: 'Motorcycle (M) on east end',
+        notes: 'West-side residential hall parking lot north of Lot 21U.'
+      },
+      {
+        id: '21U',
+        name: 'Lot 21U (Forestry North Upper)',
+        category: 'Resident',
+        permitLabel: 'Resident Hall Lot (Blue)',
+        lat: 47.11448,
+        lng: -88.54995,
+        capacity: 175,
+        adaStalls: 6,
+        baseOcc: 0.83,
+        walkMin: 5,
+        pmZone: null,
+        adjacentBldgs: 'U.J. Noblet Forestry Building (18), Property Storage (49)',
+        street: 'West of Forestry Building (18)',
+        extras: '',
+        notes: 'Upper residential tier immediately west of the U.J. Noblet Forestry Building.'
+      },
+      {
+        id: '23',
+        name: 'Lot 23 (Gates Tennis Resident)',
+        category: 'Resident',
+        permitLabel: 'Resident Hall Lot (Blue) + 2-Hr Free Visitor',
+        lat: 47.11015,
+        lng: -88.54505,
+        capacity: 145,
+        adaStalls: 6,
+        baseOcc: 0.76,
+        walkMin: 9,
+        pmZone: '19023',
+        adjacentBldgs: 'Gates Tennis Center (50), SDC (24)',
+        street: 'South of SDC Access Dr',
+        extras: 'First 2 hrs FREE via ParkMobile Zone #19023',
+        notes: 'South campus residential lot east of Gates Tennis Center; north strip serves Tennis Center visitors.'
+      },
+      {
+        id: '26',
+        name: 'Lot 26 (7th Ave Resident)',
+        category: 'Resident',
+        permitLabel: 'Resident Hall Lot (Blue)',
+        lat: 47.11590,
+        lng: -88.55085,
+        capacity: 160,
+        adaStalls: 4,
+        baseOcc: 0.79,
+        walkMin: 5,
+        pmZone: null,
+        adjacentBldgs: 'U.J. Noblet Forestry Building (18)',
+        street: 'South of 7th Ave (Vivian St to Hubbell St)',
+        extras: '',
+        notes: 'Northernmost west-side residential hall lot along 7th Ave.'
+      },
+      {
+        id: '31R',
+        name: 'Lot 31R (DHH Resident)',
+        category: 'Resident',
+        permitLabel: 'Resident Hall Lot (Blue)',
+        lat: 47.11825,
+        lng: -88.54335,
+        capacity: 48,
+        adaStalls: 3,
+        baseOcc: 0.92,
+        walkMin: 3,
+        pmZone: null,
+        adjacentBldgs: 'Douglass Houghton Hall (31), Walker Arts & Humanities (11)',
+        street: 'Southeast of DHH / South of Cliff Dr',
+        extras: 'Motorcycle (M) parking',
+        notes: 'Dedicated resident hall pocket immediately east/southeast of Douglass Houghton Hall (DHH).'
+      },
+      {
+        id: 'DH-1800',
+        name: 'Daniell Heights 1800–1900 Blk',
+        category: 'Resident',
+        permitLabel: 'Resident Hall Lot (Blue)',
+        lat: 47.11515,
+        lng: -88.54235,
+        capacity: 140,
+        adaStalls: 4,
+        baseOcc: 0.85,
+        walkMin: 7,
+        pmZone: null,
+        adjacentBldgs: 'Daniell Heights Apartments (32), Hillside Place (48)',
+        street: 'Upland Rd & Woodmar Dr (1800 & 1900 Blocks)',
+        extras: 'Motorcycle (M) near Bldg 20',
+        notes: 'Assigned residential parking for Daniell Heights 1800 & 1900 Block apartment residents.'
+      },
+      {
+        id: 'DH-2000',
+        name: 'Daniell Heights 2000–2100 Blk',
+        category: 'Resident',
+        permitLabel: 'Resident Hall Lot (Blue)',
+        lat: 47.11200,
+        lng: -88.53710,
+        capacity: 155,
+        adaStalls: 4,
+        baseOcc: 0.80,
+        walkMin: 11,
+        pmZone: null,
+        adjacentBldgs: 'Daniell Heights Apartments (32)',
+        street: 'Woodmar Dr (2000 & 2100 Blocks)',
+        extras: 'Motorcycle (M) at south end',
+        notes: 'Assigned residential parking along southeast Woodmar Dr.'
+      },
+
+      // 3) GUARANTEED STUDENT LOTS (PURPLE) — Lots 34, 35, V6
+      {
+        id: '34',
+        name: 'Lot 34 (MUB Guaranteed)',
+        category: 'Guaranteed',
+        permitLabel: 'Guaranteed Student Lot (Purple)',
+        lat: 47.11870,
+        lng: -88.54885,
+        capacity: 68,
+        adaStalls: 4,
+        baseOcc: 0.82,
+        walkMin: 1,
+        pmZone: null,
+        adjacentBldgs: 'Memorial Union Building (34), R.L. Smith ME-EM (20)',
+        street: 'College Ave & Hubbell St',
+        extras: '',
+        notes: 'Prime central campus lot immediately northwest of the Memorial Union Building (MUB).'
+      },
+      {
+        id: '35',
+        name: 'Lot 35 (MacInnes Guaranteed)',
+        category: 'Guaranteed',
+        permitLabel: 'Guaranteed Student Lot (Purple)',
+        lat: 47.11345,
+        lng: -88.54670,
+        capacity: 62,
+        adaStalls: 3,
+        baseOcc: 0.74,
+        walkMin: 6,
+        pmZone: null,
+        adjacentBldgs: 'Little Huskies Child Care (30), SDC (24), Hubbell Field',
+        street: 'MacInnes Dr (West side)',
+        extras: '',
+        notes: 'Guaranteed student permit lot across from Lot 29 on MacInnes Dr.'
+      },
+      {
+        id: 'V6',
+        name: 'Lot V6 (Trailer & Overflow)',
+        category: 'Guaranteed',
+        permitLabel: 'Guaranteed / Trailer Parking (Purple)',
+        lat: 47.11015,
+        lng: -88.53475,
+        capacity: 45,
+        adaStalls: 0,
+        baseOcc: 0.42,
+        walkMin: 14,
+        pmZone: null,
+        adjacentBldgs: 'Daniell Heights 2100 Block',
+        street: 'Southeast Woodmar Dr & Mill Hill Rd',
+        extras: 'Designated Trailer Parking',
+        notes: 'Southeast Daniell Heights overflow and registered student trailer parking.'
+      },
+
+      // 4) VISITOR LOTS / METER SPOTS (YELLOW) — Lots 19, 22, 95, Daniell Heights V4 & V5
+      {
+        id: '19',
+        name: 'Lot 19 (Central Visitor Pay Lot)',
+        category: 'Visitor',
+        permitLabel: 'Visitor Lot / Meter Spot (Yellow)',
+        lat: 47.11925,
+        lng: -88.54815,
+        capacity: 42,
+        adaStalls: 3,
+        baseOcc: 0.86,
+        walkMin: 1,
+        pmZone: '19014',
+        adjacentBldgs: 'R.L. Smith ME-EM (20), Chemical Sciences (19), H-STEM (114)',
+        street: 'South of College Ave',
+        extras: 'ParkMobile Zone #19014 (24/7 Pay-by-App)',
+        notes: 'Central academic core pay-to-park visitor lot. Permits are not valid; pay via ParkMobile Zone #19014.'
+      },
+      {
+        id: '22',
+        name: 'Lot 22 (SDC Visitor Lot)',
+        category: 'Visitor',
+        permitLabel: 'Visitor Lot / Meter Spot (Yellow)',
+        lat: 47.11138,
+        lng: -88.54565,
+        capacity: 95,
+        adaStalls: 6,
+        baseOcc: 0.52,
+        walkMin: 8,
+        pmZone: '19013',
+        adjacentBldgs: 'Student Development Complex (24), MacInnes Ice Arena',
+        street: 'South of SDC Access Dr',
+        extras: 'ParkMobile Zone #19013 (First 2 Hours FREE)',
+        notes: 'Primary visitor and event parking lot immediately south of the SDC main entrance.'
+      },
+      {
+        id: '95',
+        name: 'Lot 95 (Mineral Museum / ATDC)',
+        category: 'Visitor',
+        permitLabel: 'Visitor Lot / Meter Spot (Yellow)',
+        lat: 47.11152,
+        lng: -88.55180,
+        capacity: 80,
+        adaStalls: 4,
+        baseOcc: 0.45,
+        walkMin: 11,
+        pmZone: '19015',
+        adjacentBldgs: 'ATDC (95), A.E. Seaman Mineral Museum (103)',
+        street: 'West of Sharon Ave & Sherman Field',
+        extras: 'Free 2-Hr Mineral Museum visitor stalls',
+        notes: 'Serves visitors to the A.E. Seaman Mineral Museum and ATDC.'
+      },
+      {
+        id: 'DH-V4V5',
+        name: 'Daniell Heights V4 & V5 Visitors',
+        category: 'Visitor',
+        permitLabel: 'Visitor Lot / Meter Spot (Yellow)',
+        lat: 47.11372,
+        lng: -88.53880,
+        capacity: 32,
+        adaStalls: 2,
+        baseOcc: 0.50,
+        walkMin: 9,
+        pmZone: '19018',
+        adjacentBldgs: 'Daniell Heights Apartments (32)',
+        street: 'Woodmar Dr (between 1900 & 2000 Blocks)',
+        extras: 'ParkMobile Zone #19018',
+        notes: '24/7 metered visitor pockets serving Daniell Heights apartment guests.'
+      },
+
+      // 5) 2-HR PARKING & FLEX LOTS — Lot 12 (MUB/Library 2-Hr) & Lot 10W (Flex)
+      {
+        id: '12-MUB',
+        name: 'Lot 12 (MUB / Library 2-Hr)',
+        category: 'TwoHrFlex',
+        permitLabel: '2 HR Parking (Orange)',
+        lat: 47.11790,
+        lng: -88.54845,
+        capacity: 64,
+        adaStalls: 4,
+        baseOcc: 0.89,
+        walkMin: 1,
+        pmZone: '19016',
+        adjacentBldgs: 'Memorial Union Building (34), Van Pelt & Opie Library (17)',
+        street: 'North of Hwy US-41 (Townsend Dr)',
+        extras: '2-Hr Limit • Motorcycle (M) at east end',
+        notes: '2-Hour short-term parking along the front of MUB and the Library.'
+      },
+      {
+        id: '10W',
+        name: 'Lot 10W (East Hall Flex Lot)',
+        category: 'TwoHrFlex',
+        permitLabel: 'Flex Parking Lot (Olive)',
+        lat: 47.11718,
+        lng: -88.53865,
+        capacity: 110,
+        adaStalls: 3,
+        baseOcc: 0.68,
+        walkMin: 5,
+        pmZone: null,
+        adjacentBldgs: 'East Hall Dorm (119), Rozsa Center (10)',
+        street: 'Hwy US-41 / Woodland Rd (West of Lot 10E)',
+        extras: 'Flex Permit Zone',
+        notes: 'West half of Lot 10 designated as Flex Parking; east half (10E) is Green Commuter.'
+      }
+    ];
+
+    // Load saved pin adjustments from localStorage if user verified/dragged pins
+    const PIN_STORAGE_KEY = 'huskypark_verified_coords_v3';
+    function loadVerifiedLots() {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(PIN_STORAGE_KEY) || '{}');
+      } catch (e) {
+        saved = {};
+      }
+      return BASE_MTU_LOTS.map(lot => ({
+        ...lot,
+        lat: saved[lot.id]?.lat ?? lot.lat,
+        lng: saved[lot.id]?.lng ?? lot.lng,
+        manualDelta: 0
+      }));
+    }
+
+    let MTU_LOTS = loadVerifiedLots();
+
+    // Official 2026 MTU Building Directory Pins
+    const MTU_BUILDINGS = [
+      { num: '1', name: 'Admin / Transp. Services', lat: 47.11975, lng: -88.55110 },
+      { num: '84', name: 'Public Safety (PS)', lat: 47.11935, lng: -88.55365 },
+      { num: '100', name: 'Great Lakes Research (GLRC)', lat: 47.12005, lng: -88.54695 },
+      { num: '34', name: 'Memorial Union (MUB)', lat: 47.11835, lng: -88.54895 },
+      { num: '17', name: 'Van Pelt & Opie Library', lat: 47.11810, lng: -88.54745 },
+      { num: '114', name: 'H-STEM Complex', lat: 47.11955, lng: -88.54796 },
+      { num: '28', name: 'Rekhi Hall', lat: 47.11835, lng: -88.54698 },
+      { num: '31', name: 'Douglass Houghton Hall', lat: 47.11858, lng: -88.54375 },
+      { num: '10', name: 'Rozsa Center', lat: 47.11735, lng: -88.54165 },
+      { num: '37', name: 'Wadsworth Hall', lat: 47.11683, lng: -88.54415 },
+      { num: '38', name: 'McNair Hall', lat: 47.11605, lng: -88.54110 },
+      { num: '18', name: 'U.J. Noblet Forestry', lat: 47.11465, lng: -88.54825 },
+      { num: '24', name: 'SDC / MacInnes Arena', lat: 47.11247, lng: -88.54585 },
+      { num: '50', name: 'Gates Tennis Center', lat: 47.11035, lng: -88.54615 },
+      { num: '103', name: 'Mineral Museum', lat: 47.11075, lng: -88.55215 }
+    ];
+
+    // Official 6 MTU Husky Shuttle Routes
+    const HUSKY_SHUTTLES = [
+      {
+        id: 'commuter',
+        name: 'Commuter Shuttle (Lot 24 & Lot 10E)',
+        badge: 'Every 12 min',
+        color: 'emerald',
+        stops: 'Lot 24 (SDC) → Lot 32 → MUB (34) → Rekhi (28) → Lot 10E → Wadsworth (37)',
+        nextMins: 3,
+        followingMins: 15,
+        status: 'On Schedule • Bus #402'
+      },
+      {
+        id: 'daniell',
+        name: 'Daniell Heights / Hillside Loop',
+        badge: 'Every 15 min',
+        color: 'sky',
+        stops: 'Woodmar Dr (2100/1900 Blk) → Hillside Place (48) → MUB (34) → Library (17)',
+        nextMins: 6,
+        followingMins: 21,
+        status: 'Approaching 1900 Block'
+      },
+      {
+        id: 'city',
+        name: 'City / Houghton Downtown Route',
+        badge: 'Every 30 min',
+        color: 'amber',
+        stops: 'MUB (34) → Portage Health → Downtown Houghton → Razorback / Walmart',
+        nextMins: 11,
+        followingMins: 41,
+        status: 'On Schedule • Bus #405'
+      },
+      {
+        id: 'campus-express',
+        name: 'Academic Core & Forestry Express',
+        badge: 'Every 10 min',
+        color: 'purple',
+        stops: 'Forestry (18) / Lot 21L → Admin (1) → MUB (34) → Dow (8) → Rozsa (10)',
+        nextMins: 2,
+        followingMins: 12,
+        status: 'Boarding at MUB'
+      },
+      {
+        id: 'sdc-evening',
+        name: 'Evening Campus & SDC SafeRide',
+        badge: 'Every 20 min',
+        color: 'orange',
+        stops: 'Library (17) → Wads (37) → McNair (38) → Daniell Heights → SDC (24)',
+        nextMins: 8,
+        followingMins: 28,
+        status: 'Active • GPS Tracked'
+      },
+      {
+        id: 'hancock',
+        name: 'Hancock / Portage Lake Crossing',
+        badge: 'Every 40 min',
+        color: 'teal',
+        stops: 'MUB (34) → Portage Lift Bridge → Downtown Hancock → Quincy Green',
+        nextMins: 18,
+        followingMins: 58,
+        status: 'On Schedule • Bus #408'
+      }
+    ];
+
+    // Standard & Okabe-Ito Colorblind Safe Category Palettes
+    const CATEGORY_STYLES_DEFAULT = {
+      Commuter:   { bg: '#16a34a', text: '#ffffff', badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
+      Resident:   { bg: '#2563eb', text: '#ffffff', badge: 'bg-blue-500/20 text-blue-300 border-blue-500/40' },
+      Guaranteed: { bg: '#9333ea', text: '#ffffff', badge: 'bg-purple-500/20 text-purple-300 border-purple-500/40' },
+      Visitor:    { bg: '#facc15', text: '#0f172a', badge: 'bg-yellow-400/20 text-yellow-300 border-yellow-400/40' },
+      TwoHrFlex:  { bg: '#f97316', text: '#ffffff', badge: 'bg-orange-500/20 text-orange-300 border-orange-500/40' }
+    };
+
+    const CATEGORY_STYLES_CB = {
+      Commuter:   { bg: '#009E73', text: '#ffffff', badge: 'bg-teal-500/20 text-teal-300 border-teal-400/50' },
+      Resident:   { bg: '#0072B2', text: '#ffffff', badge: 'bg-sky-500/20 text-sky-300 border-sky-400/50' },
+      Guaranteed: { bg: '#CC79A7', text: '#ffffff', badge: 'bg-pink-500/20 text-pink-300 border-pink-400/50' },
+      Visitor:    { bg: '#F0E442', text: '#0f172a', badge: 'bg-yellow-300/25 text-yellow-200 border-yellow-300/50' },
+      TwoHrFlex:  { bg: '#D55E00', text: '#ffffff', badge: 'bg-orange-600/25 text-orange-200 border-orange-400/50' }
+    };
+
+    // Weather Conditions Configuration (Houghton / Keweenaw Snow & Slush Modeling)
+    const WEATHER_CONFIG = {
+      clear: {
+        label: 'Clear / Dry Roads',
+        icon: '☀️',
+        capLossPct: 0.00,
+        occBoost: 0.00,
+        walkAddMin: 0,
+        badgeText: '0% snow bank loss • Normal walk times',
+        advisory: '☀️ Clear Keweenaw conditions: All campus lots and stairways open at full plowed capacity.'
+      },
+      snow6: {
+        label: 'Lake-Effect Snow (6")',
+        icon: '🌨️',
+        capLossPct: 0.14,
+        occBoost: 0.06,
+        walkAddMin: 2,
+        badgeText: '-14% snow bank loss • +2 min walk',
+        advisory: '🌨️ Lake-Effect Snow (6"): Plowed snow banks reduce effective stall count by ~14%; add +2 min walk time.'
+      },
+      blizzard: {
+        label: 'Heavy Blizzard / Snow Ban',
+        icon: '❄️',
+        capLossPct: 0.24,
+        occBoost: 0.11,
+        walkAddMin: 4,
+        badgeText: '-24% snow bank loss • +4 min walk • Snow Ban',
+        advisory: '❄️ Heavy Blizzard Advisory: 2:00 AM–7:00 AM winter snow removal ban active on non-residential lots; expect +4 min walk.'
+      },
+      slush: {
+        label: 'Rain / Freeze-Thaw Slush',
+        icon: '🌧️',
+        capLossPct: 0.06,
+        occBoost: 0.03,
+        walkAddMin: 1,
+        badgeText: '-6% edge slush loss • +1 min walk',
+        advisory: '🌧️ Freeze-Thaw Slush: Watch icy stairs between Upland Rd, Lot 17U/17L, and MacInnes Dr (+1 min walk).'
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let map, satLayer, streetLayer, labelsLayer, bldgLayerGroup;
+    let lotMarkers = {};
+    let activePermitFilter = 'ALL';
+    let adaStallsOnly = false;
+    let selectedLotId = '17L';
+    let cameraLotId = '17L';
+    let labelsVisible = true;
+    let bldgsVisible = true;
+    let pinInspectorActive = false;
+    let detailCardVisible = true;
+
+    // Weather, Time Travel & ADA Display State
+    let currentWeather = 'clear';
+    let timeTravelMinutes = 675; // 11:15 AM default
+    let currentAdaTheme = 'dark';
+    let currentAdaFont = 'normal';
+
+    // Preferred Lots for Exit Alerts
+    let preferredLots = new Set(['17L', '10E', '19']);
+    let latestAlertLotId = '17L';
+    let soundAlertEnabled = true;
+
+    // Active ParkMobile Session State
+    let activePmSession = null;
+    let pmTimerInterval = null;
+    let pmReceipts = [
+      { zone: '19014', lotId: '19', plate: 'MI - HUSKY26', mins: 60, amount: '$1.95' }
+    ];
+
+    // AI Camera & Chart Instances
+    let cameraAnimFrame = null;
+    let cameraPulsePhase = 0;
+    let forecastChartInstance = null;
+
+    // =========================================================================
+    // 3. WEATHER & TIME TRAVEL CALCULATIONS
+    // =========================================================================
+    function formatMinutesToTime(mins) {
+      const h24 = Math.floor(mins / 60) % 24;
+      const m = mins % 60;
+      const period = h24 >= 12 ? 'PM' : 'AM';
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return `${h12}:${String(m).padStart(2, '0')} ${period}`;
+    }
+
+    function getTimeDemandFactor(mins) {
+      const hour = mins / 60;
+      if (hour >= 2 && hour < 6.5) return 0.14;      // Overnight 2 AM - 6:30 AM
+      if (hour >= 6.5 && hour < 8.5) return 0.68;    // Early morning arrival
+      if (hour >= 8.5 && hour < 10.5) return 0.92;   // Morning rush
+      if (hour >= 10.5 && hour < 14.0) return 1.00;  // Midday peak rush
+      if (hour >= 14.0 && hour < 16.5) return 0.78;  // Afternoon classes
+      if (hour >= 16.5 && hour < 19.0) return 0.48;  // Late afternoon / dinner
+      return 0.28;                                   // Evening / night
+    }
+
+    function getTimePeriodLabel(mins) {
+      const hour = mins / 60;
+      if (hour >= 2 && hour < 7) return 'Overnight Snow Ban';
+      if (hour >= 7 && hour < 9.5) return 'Morning Arrival';
+      if (hour >= 9.5 && hour < 14) return 'Peak Rush';
+      if (hour >= 14 && hour < 17) return 'Afternoon';
+      return 'Evening Open';
+    }
+
+    function getCategoryPalette() {
+      return currentAdaTheme === 'cb' ? CATEGORY_STYLES_CB : CATEGORY_STYLES_DEFAULT;
+    }
+
+    function getLotLiveStats(lot) {
+      const weather = WEATHER_CONFIG[currentWeather] || WEATHER_CONFIG.clear;
+      const timeMult = getTimeDemandFactor(timeTravelMinutes);
+      const effectiveCap = Math.max(8, Math.round(lot.capacity * (1 - weather.capLossPct)));
+
+      // Resident lots maintain steady overnight occupancy
+      const catMult = lot.category === 'Resident' ? Math.max(0.86, timeMult) : timeMult;
+      const rawOccRate = lot.baseOcc * catMult + weather.occBoost;
+      const clampedRate = Math.min(0.98, Math.max(0.08, rawOccRate));
+
+      const baseOccupied = Math.round(effectiveCap * clampedRate);
+      const occupied = Math.min(effectiveCap, Math.max(0, baseOccupied - (lot.manualDelta || 0)));
+      const available = Math.max(0, effectiveCap - occupied);
+      const pctFull = Math.round((occupied / effectiveCap) * 100);
+      const effectiveWalkMin = lot.walkMin + weather.walkAddMin;
+      const snowBanActive = (timeTravelMinutes >= 120 && timeTravelMinutes < 420) && lot.category !== 'Resident';
+
+      return {
+        occupied,
+        available,
+        effectiveCap,
+        pctFull,
+        effectiveWalkMin,
+        snowBanActive
+      };
+    }
+
+    function toggleWeatherPanel() {
+      const panel = document.getElementById('weather-timetravel-panel');
+      panel.classList.toggle('hidden');
+      if (map) setTimeout(() => map.invalidateSize(), 80);
+    }
+
+    function setWeatherCondition(weatherKey) {
+      currentWeather = weatherKey;
+      const w = WEATHER_CONFIG[weatherKey];
+
+      document.querySelectorAll('.weather-btn').forEach(btn => {
+        if (btn.dataset.weather === weatherKey) {
+          btn.classList.add('border-2', 'border-mtu-gold');
+          btn.classList.remove('border', 'border-slate-700');
+        } else {
+          btn.classList.remove('border-2', 'border-mtu-gold');
+          btn.classList.add('border', 'border-slate-700');
+        }
+      });
+
+      document.getElementById('header-weather-icon').textContent = w.icon;
+      document.getElementById('weather-impact-badge').textContent = w.badgeText;
+      document.getElementById('weather-advisory-text').textContent = w.advisory;
+
+      refreshAllViews();
+    }
+
+    function setTimeTravelMinutes(mins) {
+      timeTravelMinutes = mins;
+      const slider = document.getElementById('timetravel-slider');
+      if (slider) slider.value = mins;
+
+      const timeStr = formatMinutesToTime(mins);
+      const periodStr = getTimePeriodLabel(mins);
+
+      document.getElementById('timetravel-readout').textContent = `${timeStr} (${periodStr})`;
+      document.getElementById('bar-time-summary').textContent = timeStr;
+
+      document.querySelectorAll('.tt-preset-btn').forEach(btn => {
+        if (Number(btn.dataset.mins) === mins) {
+          btn.classList.add('bg-mtu-gold', 'text-slate-950', 'font-extrabold');
+          btn.classList.remove('bg-slate-800', 'text-slate-200', 'text-rose-300');
+        } else {
+          btn.classList.remove('bg-mtu-gold', 'text-slate-950', 'font-extrabold');
+          btn.classList.add('bg-slate-800', Number(btn.dataset.mins) === 150 ? 'text-rose-300' : 'text-slate-200');
+        }
+      });
+
+      refreshAllViews();
+    }
+
+    // =========================================================================
+    // 4. ADA DISPLAY & CONTRAST PREFERENCES MODAL LOGIC
+    // =========================================================================
+    function toggleAdaModal(show) {
+      const modal = document.getElementById('ada-display-modal');
+      if (show) {
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function setAdaTheme(theme) {
+      currentAdaTheme = theme;
+      const htmlEl = document.documentElement;
+      htmlEl.classList.remove('theme-light', 'theme-hc', 'theme-cb');
+      if (theme === 'light') htmlEl.classList.add('theme-light');
+      if (theme === 'hc') htmlEl.classList.add('theme-hc');
+      if (theme === 'cb') htmlEl.classList.add('theme-cb');
+
+      // Highlight selected theme card in modal
+      document.querySelectorAll('.ada-theme-btn').forEach(btn => {
+        if (btn.dataset.themeBtn === theme) {
+          btn.classList.add('ring-2', 'ring-emerald-400', 'ring-offset-2', 'ring-offset-slate-900');
+        } else {
+          btn.classList.remove('ring-2', 'ring-emerald-400', 'ring-offset-2', 'ring-offset-slate-900');
+        }
+      });
+
+      // Update permit legend swatches when Colorblind Safe mode toggles
+      const pal = getCategoryPalette();
+      document.querySelectorAll('.swatch-commuter').forEach(el => (el.style.background = pal.Commuter.bg));
+      document.querySelectorAll('.swatch-resident').forEach(el => (el.style.background = pal.Resident.bg));
+      document.querySelectorAll('.swatch-guaranteed').forEach(el => (el.style.background = pal.Guaranteed.bg));
+      document.querySelectorAll('.swatch-visitor').forEach(el => (el.style.background = pal.Visitor.bg));
+      document.querySelectorAll('.swatch-twohrflex').forEach(el => (el.style.background = pal.TwoHrFlex.bg));
+
+      refreshAllViews();
+    }
+
+    function setAdaFontScale(scale) {
+      currentAdaFont = scale;
+      const htmlEl = document.documentElement;
+      htmlEl.classList.remove('font-small', 'font-normal', 'font-large');
+      htmlEl.classList.add(`font-${scale}`);
+
+      document.querySelectorAll('.ada-font-btn').forEach(btn => {
+        if (btn.dataset.fontBtn === scale) {
+          btn.classList.add('border-2', 'border-emerald-400', 'font-extrabold', 'text-white');
+          btn.classList.remove('border', 'border-slate-700', 'text-slate-200');
+        } else {
+          btn.classList.remove('border-2', 'border-emerald-400', 'font-extrabold', 'text-white');
+          btn.classList.add('border', 'border-slate-700', 'text-slate-200');
+        }
+      });
+
+      if (map) setTimeout(() => map.invalidateSize(), 80);
+    }
+
+    // =========================================================================
+    // 5. MAP INITIALIZATION, CLICK-DOWN FILTERS, ADA FILTER & MARKER RENDERING
+    // =========================================================================
+    function toggleMapFilterDropdown(forceState) {
+      const dropdown = document.getElementById('map-filter-dropdown');
+      const btn = document.getElementById('btn-map-filter-dropdown');
+      const caret = document.getElementById('filter-dropdown-caret');
+      if (!dropdown) return;
+
+      const isCurrentlyHidden = dropdown.classList.contains('hidden');
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : isCurrentlyHidden;
+
+      if (shouldOpen) {
+        dropdown.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        caret.style.transform = 'rotate(180deg)';
+      } else {
+        dropdown.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        caret.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    function toggleMapLegend() {
+      const pop = document.getElementById('map-legend-popover');
+      if (pop) pop.classList.toggle('hidden');
+    }
+
+    function updateFilterDropdownButtonLabel() {
+      const labelEl = document.getElementById('filter-dropdown-label');
+      if (!labelEl) return;
+
+      const catNames = {
+        ALL: 'All Lots (23)',
+        Commuter: 'Commuter',
+        Resident: 'Resident',
+        Guaranteed: 'Guaranteed',
+        Visitor: 'Visitor / Meter',
+        TwoHrFlex: '2-Hr / Flex'
+      };
+
+      const baseText = catNames[activePermitFilter] || 'All Lots';
+      labelEl.textContent = adaStallsOnly ? `Filters: ${baseText} + ♿ ADA` : `Filters: ${baseText}`;
+    }
+
+    function resetAllMapFilters() {
+      adaStallsOnly = false;
+      const adaBtn = document.getElementById('pill-ada-filter');
+      const adaBadge = document.getElementById('ada-filter-state-badge');
+      if (adaBtn) {
+        adaBtn.classList.remove('bg-sky-400', 'text-slate-950', 'font-extrabold');
+        adaBtn.classList.add('bg-slate-800', 'text-sky-300', 'font-bold');
+      }
+      if (adaBadge) {
+        adaBadge.textContent = 'OFF';
+        adaBadge.className = 'text-[10px] uppercase px-2 py-0.5 rounded bg-slate-900 text-slate-400';
+      }
+      setPermitFilter('ALL');
+    }
+
+    function initMap() {
+      map = L.map('map', {
+        center: [47.1156, -88.5450],
+        zoom: 16,
+        zoomControl: false
+      });
+
+      L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+      // Esri World Imagery Satellite
+      satLayer = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {
+          attribution: 'Tiles &copy; Esri &mdash; Michigan Tech 2026 Verified Satellite',
+          maxZoom: 19
+        }
+      ).addTo(map);
+
+      // Street Map Layer
+      streetLayer = L.tileLayer(
+        'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+        {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          maxZoom: 19
+        }
+      );
+
+      // Road & Place Labels Overlay
+      labelsLayer = L.tileLayer(
+        'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+        { maxZoom: 19, opacity: 0.85 }
+      ).addTo(map);
+
+      // Official MTU Building Directory Layer
+      bldgLayerGroup = L.layerGroup().addTo(map);
+      MTU_BUILDINGS.forEach(b => {
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="bldg-pin">#${b.num} ${b.name}</div>`,
+          iconSize: null,
+          iconAnchor: [30, 10]
+        });
+        L.marker([b.lat, b.lng], { icon, interactive: false }).addTo(bldgLayerGroup);
+      });
+
+      renderLotMarkers();
+      selectLot(selectedLotId, false);
+    }
+
+    function toggleAdaStallsFilter() {
+      adaStallsOnly = !adaStallsOnly;
+      const btn = document.getElementById('pill-ada-filter');
+      const badge = document.getElementById('ada-filter-state-badge');
+      if (adaStallsOnly) {
+        btn.classList.remove('bg-slate-800', 'text-sky-300', 'font-bold');
+        btn.classList.add('bg-sky-400', 'text-slate-950', 'font-extrabold');
+        if (badge) {
+          badge.textContent = 'ON';
+          badge.className = 'text-[10px] uppercase px-2 py-0.5 rounded bg-slate-950 text-sky-300 font-black';
+        }
+      } else {
+        btn.classList.add('bg-slate-800', 'text-sky-300', 'font-bold');
+        btn.classList.remove('bg-sky-400', 'text-slate-950', 'font-extrabold');
+        if (badge) {
+          badge.textContent = 'OFF';
+          badge.className = 'text-[10px] uppercase px-2 py-0.5 rounded bg-slate-900 text-slate-400';
+        }
+      }
+      updateFilterDropdownButtonLabel();
+      renderLotMarkers();
+      renderDirectory();
+    }
+
+    function renderLotMarkers() {
+      if (!map) return;
+      Object.values(lotMarkers).forEach(m => map.removeLayer(m));
+      lotMarkers = {};
+
+      const pal = getCategoryPalette();
+
+      MTU_LOTS.forEach(lot => {
+        if (activePermitFilter !== 'ALL' && lot.category !== activePermitFilter) return;
+        if (adaStallsOnly && (!lot.adaStalls || lot.adaStalls <= 0)) return;
+
+        const stats = getLotLiveStats(lot);
+        const style = pal[lot.category];
+        const isSelected = lot.id === selectedLotId;
+        const isPreferred = preferredLots.has(lot.id);
+
+        const icon = L.divIcon({
+          className: '',
+          html: `
+            <div class="lot-marker-badge ${isSelected ? 'active-pin' : ''}"
+                 style="background:${style.bg}; color:${style.text};">
+              <span>${isPreferred ? '★ ' : ''}LOT ${lot.id}${adaStallsOnly ? ' ♿' : ''}</span>
+              <span style="font-size:8.5px; opacity:0.95;">${stats.available}/${stats.effectiveCap}</span>
+            </div>
+          `,
+          iconSize: null,
+          iconAnchor: [28, 16]
+        });
+
+        const marker = L.marker([lot.lat, lot.lng], {
+          icon,
+          draggable: pinInspectorActive
+        })
+          .addTo(map)
+          .on('click', () => {
+            selectLot(lot.id, false);
+          })
+          .on('dragend', e => {
+            const pos = e.target.getLatLng();
+            lot.lat = Number(pos.lat.toFixed(6));
+            lot.lng = Number(pos.lng.toFixed(6));
+            saveVerifiedPin(lot.id, lot.lat, lot.lng);
+            selectLot(lot.id, false);
+          });
+
+        lotMarkers[lot.id] = marker;
+      });
+    }
+
+    function saveVerifiedPin(lotId, lat, lng) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PIN_STORAGE_KEY) || '{}');
+        saved[lotId] = { lat, lng };
+        localStorage.setItem(PIN_STORAGE_KEY, JSON.stringify(saved));
+      } catch (e) {}
+    }
+
+    function resetSavedPins() {
+      try {
+        localStorage.removeItem(PIN_STORAGE_KEY);
+      } catch (e) {}
+      MTU_LOTS = loadVerifiedLots();
+      renderLotMarkers();
+      selectLot(selectedLotId, false);
+    }
+
+    function togglePinInspector() {
+      pinInspectorActive = !pinInspectorActive;
+      const btn = document.getElementById('btn-pin-inspector');
+      const label = document.getElementById('pin-inspector-label');
+      const card = document.getElementById('pin-inspector-card');
+
+      if (pinInspectorActive) {
+        btn.classList.add('bg-mtu-gold', 'text-slate-950', 'font-bold');
+        btn.classList.remove('bg-slate-800', 'text-slate-200');
+        label.textContent = 'Drag Pin: ON';
+        card.classList.remove('hidden');
+      } else {
+        btn.classList.remove('bg-mtu-gold', 'text-slate-950', 'font-bold');
+        btn.classList.add('bg-slate-800', 'text-slate-200');
+        label.textContent = 'Drag Pin: OFF';
+        card.classList.add('hidden');
+      }
+      renderLotMarkers();
+    }
+
+    function copyInspectedCoords() {
+      const lot = MTU_LOTS.find(l => l.id === selectedLotId);
+      if (!lot) return;
+      navigator.clipboard?.writeText(`${lot.lat.toFixed(5)}, ${lot.lng.toFixed(5)}`);
+    }
+
+    function toggleDetailCardVisibility(show) {
+      detailCardVisible = show;
+      const card = document.getElementById('lot-detail-card');
+      const reopenBtn = document.getElementById('btn-reopen-detail');
+      if (show) {
+        card.classList.remove('hidden');
+        reopenBtn.classList.add('hidden');
+      } else {
+        card.classList.add('hidden');
+        reopenBtn.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 6. SELECT LOT & POPULATE SATELLITE MAP FLOATING CARD
+    // =========================================================================
+    function selectLot(lotId, shouldFly = true) {
+      selectedLotId = lotId;
+      const lot = MTU_LOTS.find(l => l.id === lotId) || MTU_LOTS[0];
+      const stats = getLotLiveStats(lot);
+      const pal = getCategoryPalette();
+      const style = pal[lot.category];
+      const isPreferred = preferredLots.has(lot.id);
+
+      renderLotMarkers();
+      toggleDetailCardVisibility(true);
+
+      // Sync GPS readouts in Pin Verifier & Motorist Assistance
+      const coordStr = `${lot.lat.toFixed(5)}, ${lot.lng.toFixed(5)}`;
+      const readoutEl = document.getElementById('inspected-coords-readout');
+      if (readoutEl) readoutEl.textContent = coordStr;
+
+      const assistLotBadge = document.getElementById('assist-selected-lot-badge');
+      const assistGps = document.getElementById('assist-gps-readout');
+      const assistSelect = document.getElementById('assist-lot-select');
+      if (assistLotBadge) assistLotBadge.textContent = lot.name;
+      if (assistGps) assistGps.textContent = coordStr;
+      if (assistSelect) assistSelect.value = lot.id;
+
+      if (shouldFly && map) {
+        map.flyTo([lot.lat, lot.lng], 17, { duration: 0.75 });
+      }
+
+      const statusColor = stats.pctFull >= 90 ? 'text-rose-400' : stats.pctFull >= 75 ? 'text-amber-300' : 'text-emerald-400';
+      const barColor = stats.pctFull >= 90 ? 'bg-rose-500' : stats.pctFull >= 75 ? 'bg-amber-400' : 'bg-emerald-500';
+      const weatherInfo = WEATHER_CONFIG[currentWeather];
+
+      document.getElementById('lot-detail-content').innerHTML = `
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <div>
+            <div class="flex flex-wrap items-center gap-1 mb-1">
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${style.badge}">
+                ${lot.permitLabel}
+              </span>
+              <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                ♿ ${lot.adaStalls} ADA
+              </span>
+            </div>
+            <h3 class="text-sm sm:text-base font-extrabold text-white leading-tight">${lot.name}</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">📍 ${lot.street}</p>
+          </div>
+
+          <div class="flex items-center gap-1 shrink-0">
+            <button
+              onclick="togglePreferredLot('${lot.id}')"
+              title="${isPreferred ? 'Remove from Preferred Exit Alerts' : 'Star for Preferred Lot Exit Alerts'}"
+              class="p-1.5 rounded-lg border text-xs font-bold transition ${
+                isPreferred
+                  ? 'bg-mtu-gold/20 border-mtu-gold text-mtu-gold'
+                  : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+              }"
+            >
+              ${isPreferred ? '★' : '☆'}
+            </button>
+            <button
+              onclick="toggleDetailCardVisibility(false)"
+              title="Minimize Card"
+              class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-xs"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        ${
+          stats.snowBanActive
+            ? `<div class="mb-2 px-2.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-[11px] font-bold text-rose-300">
+                 ❄️ Overnight Snow Ban Active (2:00 AM–7:00 AM): Non-residential lots closed for plowing.
+               </div>`
+            : ''
+        }
+
+        <!-- Live Availability & Occupancy Bar -->
+        <div class="bg-slate-950/80 rounded-xl p-2.5 border border-slate-800 mb-2.5">
+          <div class="flex items-baseline justify-between mb-1">
+            <div>
+              <span class="text-xl font-black ${statusColor}">${stats.available}</span>
+              <span class="text-[11px] text-slate-400 font-semibold"> / ${stats.effectiveCap} open stalls</span>
+            </div>
+            <span class="text-xs font-extrabold ${statusColor}">${stats.pctFull}% Full</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full ${barColor} transition-all duration-300" style="width:${stats.pctFull}%"></div>
+          </div>
+          <div class="flex justify-between text-[10.5px] text-slate-400 mt-1.5">
+            <span>🚶 ~${stats.effectiveWalkMin} min walk${weatherInfo.walkAddMin > 0 ? ` (+${weatherInfo.walkAddMin}m ${weatherInfo.icon})` : ''}</span>
+            <span>${lot.pmZone ? `🅿️ Zone #${lot.pmZone}` : 'Permit Required'}</span>
+          </div>
+        </div>
+
+        <!-- Adjacent MTU Buildings -->
+        <div class="text-[11px] text-slate-300 mb-2.5 space-y-1">
+          <div><strong class="text-slate-400">Near:</strong> ${lot.adjacentBldgs}</div>
+          ${lot.extras ? `<div class="text-mtu-gold font-semibold">★ ${lot.extras}</div>` : ''}
+        </div>
+
+        <!-- DIRECT BRIDGE BUTTONS TO PARKMOBILE & AI TRAFFIC CAMERA -->
+        <div class="grid grid-cols-1 gap-1.5 mb-2">
+          <button
+            onclick="openParkMobileForLot('${lot.id}')"
+            class="w-full py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition shadow flex items-center justify-center gap-1.5"
+          >
+            <span>🅿️</span>
+            <span>ParkMobile &mdash; Park in Lot ${lot.id} ${lot.pmZone ? `(Zone #${lot.pmZone})` : ''}</span>
+          </button>
+
+          <button
+            onclick="openCameraForLot('${lot.id}')"
+            class="w-full py-2 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 font-extrabold text-xs transition flex items-center justify-center gap-1.5"
+          >
+            <span>📹</span>
+            <span>Open AI Traffic Camera (${stats.available} Open)</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <a
+            href="https://www.google.com/maps/dir/?api=1&destination=${lot.lat},${lot.lng}"
+            target="_blank"
+            rel="noopener"
+            class="flex-1 text-center py-1.5 px-2.5 rounded-xl bg-mtu-gold hover:bg-yellow-300 text-slate-950 font-extrabold text-xs transition"
+          >
+            🧭 Directions
+          </a>
+          <button
+            onclick="openAssistanceForLot('${lot.id}')"
+            class="py-1.5 px-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold text-xs border border-rose-400/30 transition"
+            title="Request Free MTU Motorist Assistance at this lot"
+          >
+            🛠️ Car Help
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. BRIDGE ACTIONS (MAP -> PARKMOBILE / AI CAMERA / MOTORIST ASSISTANCE)
+    // =========================================================================
+    function openParkMobileForLot(lotId) {
+      const lot = MTU_LOTS.find(l => l.id === lotId) || MTU_LOTS[0];
+      switchTab('parkmobile');
+
+      const lotSelect = document.getElementById('pm-lot-select');
+      const zoneInput = document.getElementById('pm-zone-input');
+      if (lotSelect) lotSelect.value = lot.id;
+      if (zoneInput) zoneInput.value = lot.pmZone || '19015';
+
+      recalculateParkMobileCost();
+    }
+
+    function openCameraForLot(lotId) {
+      switchTab('forecast');
+      setCameraLot(lotId);
+      const camSelect = document.getElementById('cam-lot-select');
+      if (camSelect) camSelect.value = lotId;
+    }
+
+    function openAssistanceForLot(lotId) {
+      selectLot(lotId, false);
+      switchTab('assistance');
+    }
+
+    // =========================================================================
+    // 8. TAB 2: DEDICATED PARKMOBILE LOGIC
+    // =========================================================================
+    function populateParkMobileSelects() {
+      const pmSelect = document.getElementById('pm-lot-select');
+      const assistSelect = document.getElementById('assist-lot-select');
+      const camSelect = document.getElementById('cam-lot-select');
+
+      const optionsHtml = MTU_LOTS.map(
+        l => `<option value="${l.id}">Lot ${l.id} &mdash; ${l.name} (${l.permitLabel.split(' (')[0]})</option>`
+      ).join('');
+
+      if (pmSelect) pmSelect.innerHTML = optionsHtml;
+      if (assistSelect) assistSelect.innerHTML = optionsHtml;
+      if (camSelect) camSelect.innerHTML = optionsHtml;
+    }
+
+    function selectParkMobilePreset(lotId, zoneCode) {
+      const lotSelect = document.getElementById('pm-lot-select');
+      const zoneInput = document.getElementById('pm-zone-input');
+      if (lotSelect) lotSelect.value = lotId;
+      if (zoneInput) zoneInput.value = zoneCode;
+      recalculateParkMobileCost();
+    }
+
+    function onParkMobileLotChange(lotId) {
+      const lot = MTU_LOTS.find(l => l.id === lotId);
+      const zoneInput = document.getElementById('pm-zone-input');
+      if (lot && zoneInput) {
+        zoneInput.value = lot.pmZone || '19015';
+      }
+      recalculateParkMobileCost();
+    }
+
+    function recalculateParkMobileCost() {
+      const lotId = document.getElementById('pm-lot-select')?.value || '19';
+      const zone = (document.getElementById('pm-zone-input')?.value || '19014').trim();
+      const mins = Number(document.getElementById('pm-duration-select')?.value || 60);
+      const lot = MTU_LOTS.find(l => l.id === lotId) || MTU_LOTS[0];
+      const stats = getLotLiveStats(lot);
+
+      const availNote = document.getElementById('pm-lot-avail-note');
+      if (availNote) {
+        availNote.textContent = `Lot ${lot.id} currently has ${stats.available} open stalls`;
+      }
+
+      const ruleEl = document.getElementById('pm-rate-rule');
+      const priceEl = document.getElementById('pm-total-price');
+
+      // Zones 19013 (Lot 22 SDC) & 19023 (Lot 23 Gates Tennis): First 2 Hours FREE
+      if ((zone === '19013' || zone === '19023') && mins <= 120) {
+        ruleEl.textContent = `Zone #${zone}: First 2 Hours FREE via ParkMobile`;
+        priceEl.textContent = '$0.00 (FREE)';
+        return 0;
+      }
+
+      if (mins === 480) {
+        ruleEl.textContent = 'All-Day Visitor Pass ($7.00 flat rate + $0.45 transaction fee)';
+        priceEl.textContent = '$7.45';
+        return 7.45;
+      }
+
+      const rate = (mins / 10) * 0.25 + 0.45;
+      ruleEl.textContent = `Standard MTU Meter Rate: $0.25 / 10 min ($1.50/hr) + $0.45 fee`;
+      priceEl.textContent = `$${rate.toFixed(2)}`;
+      return rate;
+    }
+
+    function startParkMobileSession() {
+      const lotId = document.getElementById('pm-lot-select').value;
+      const zone = document.getElementById('pm-zone-input').value.trim() || '19014';
+      const plate = (document.getElementById('pm-plate-input').value.trim() || 'MI - HUSKY26').toUpperCase();
+      const mins = Number(document.getElementById('pm-duration-select').value);
+      const lot = MTU_LOTS.find(l => l.id === lotId) || MTU_LOTS[0];
+      const cost = recalculateParkMobileCost();
+
+      // Occupy 1 stall in the chosen lot
+      lot.manualDelta = (lot.manualDelta || 0) - 1;
+      refreshAllViews();
+
+      activePmSession = {
+        lotId: lot.id,
+        lotName: lot.name,
+        zone,
+        plate,
+        remainingSeconds: mins * 60
+      };
+
+      pmReceipts.unshift({
+        zone,
+        lotId: lot.id,
+        plate,
+        mins,
+        amount: cost === 0 ? 'FREE' : `$${cost.toFixed(2)} Paid`
+      });
+      renderParkMobileHistory();
+
+      document.getElementById('pm-no-session-box').classList.add('hidden');
+      document.getElementById('pm-active-session-box').classList.remove('hidden');
+      document.getElementById('pm-session-badge').textContent = 'ACTIVE SESSION';
+      document.getElementById('pm-session-badge').className =
+        'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+      document.getElementById('nav-active-session-dot').classList.remove('hidden');
+
+      document.getElementById('pm-active-zone-label').textContent = `Zone #${zone} • Lot ${lot.id}`;
+      document.getElementById('pm-active-lot-name').textContent = lot.name;
+      document.getElementById('pm-active-plate').textContent = plate;
+
+      updateParkMobileCountdownDisplay();
+      if (pmTimerInterval) clearInterval(pmTimerInterval);
+      pmTimerInterval = setInterval(() => {
+        if (!activePmSession) return;
+        activePmSession.remainingSeconds = Math.max(0, activePmSession.remainingSeconds - 1);
+        updateParkMobileCountdownDisplay();
+        if (activePmSession.remainingSeconds === 0) {
+          endParkMobileSession();
+        }
+      }, 1000);
+    }
+
+    function extendParkMobileSession(extraMins) {
+      if (!activePmSession) return;
+      activePmSession.remainingSeconds += extraMins * 60;
+      updateParkMobileCountdownDisplay();
+    }
+
+    function endParkMobileSession() {
+      if (activePmSession) {
+        const lot = MTU_LOTS.find(l => l.id === activePmSession.lotId);
+        if (lot) {
+          lot.manualDelta = (lot.manualDelta || 0) + 1;
+          // Trigger Preferred Lot Exit Alert if starred
+          if (preferredLots.has(lot.id)) {
+            triggerPreferredExitBanner(lot);
+          }
+        }
+      }
+      activePmSession = null;
+      if (pmTimerInterval) clearInterval(pmTimerInterval);
+
+      document.getElementById('pm-no-session-box').classList.remove('hidden');
+      document.getElementById('pm-active-session-box').classList.add('hidden');
+      document.getElementById('pm-session-badge').textContent = 'No Active Timer';
+      document.getElementById('pm-session-badge').className =
+        'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400';
+      document.getElementById('nav-active-session-dot').classList.add('hidden');
+
+      refreshAllViews();
+    }
+
+    function updateParkMobileCountdownDisplay() {
+      if (!activePmSession) return;
+      const total = activePmSession.remainingSeconds;
+      const hrs = Math.floor(total / 3600);
+      const mins = Math.floor((total % 3600) / 60);
+      const secs = total % 60;
+      document.getElementById('pm-countdown-display').textContent = `${String(hrs).padStart(2, '0')}:${String(
+        mins
+      ).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function renderParkMobileHistory() {
+      const list = document.getElementById('pm-history-list');
+      if (!list) return;
+      list.innerHTML = pmReceipts
+        .slice(0, 4)
+        .map(
+          r => `
+          <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+            <div>
+              <div class="font-bold text-white">Zone #${r.zone} &bull; Lot ${r.lotId}</div>
+              <div class="text-slate-400">${r.plate} &bull; ${r.mins} mins</div>
+            </div>
+            <span class="font-extrabold text-emerald-400">${r.amount}</span>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    // =========================================================================
+    // 9. TAB 4: LIVE AI TRAFFIC CAMERA, EXIT ALERTS & HUSKY SHUTTLES
+    // =========================================================================
+    function setCameraLot(lotId) {
+      cameraLotId = lotId;
+      const lot = MTU_LOTS.find(l => l.id === lotId) || MTU_LOTS[0];
+      const stats = getLotLiveStats(lot);
+
+      document.getElementById('cam-title').textContent = `Lot ${lot.id} — AI Stall & Traffic Flow Camera`;
+      document.getElementById('cam-subtitle').textContent = `${lot.name} • ${lot.adjacentBldgs}`;
+      document.getElementById('cam-hud-open').textContent = `OPEN STALLS: ${stats.available} / ${stats.effectiveCap}`;
+      document.getElementById('cam-park-btn-lot').textContent = lot.id;
+
+      drawAiCameraFrame();
+    }
+
+    function simulateCameraVehicleEvent(action) {
+      const lot = MTU_LOTS.find(l => l.id === cameraLotId) || MTU_LOTS[0];
+      if (action === 'leave') {
+        lot.manualDelta = (lot.manualDelta || 0) + 1;
+        const stats = getLotLiveStats(lot);
+        prependExitLog(lot, stats.available);
+        if (preferredLots.has(lot.id)) {
+          triggerPreferredExitBanner(lot);
+        }
+      } else {
+        lot.manualDelta = (lot.manualDelta || 0) - 1;
+      }
+
+      refreshAllViews();
+      setCameraLot(lot.id);
+    }
+
+    function togglePreferredLot(lotId) {
+      if (preferredLots.has(lotId)) {
+        preferredLots.delete(lotId);
+      } else {
+        preferredLots.add(lotId);
+      }
+      renderPreferredWatchlistPills();
+      renderLotMarkers();
+      if (selectedLotId === lotId) selectLot(lotId, false);
+    }
+
+    function renderPreferredWatchlistPills() {
+      const container = document.getElementById('preferred-lots-pills');
+      if (!container) return;
+
+      const candidateLots = ['17L', '10E', '24', '32', '19', '22', '34', '12-MUB', '10W'];
+      container.innerHTML = candidateLots
+        .map(id => {
+          const active = preferredLots.has(id);
+          return `
+            <button
+              onclick="togglePreferredLot('${id}')"
+              class="px-2.5 py-1 rounded-lg text-xs font-extrabold border transition ${
+                active
+                  ? 'bg-mtu-gold/20 border-mtu-gold text-mtu-gold'
+                  : 'bg-slate-950 border-slate-700 text-slate-400 hover:text-white'
+              }"
+            >
+              ${active ? '★' : '☆'} Lot ${id}
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function triggerPreferredExitBanner(lot) {
+      latestAlertLotId = lot.id;
+      const stats = getLotLiveStats(lot);
+      const banner = document.getElementById('preferred-exit-banner');
+      const text = document.getElementById('preferred-exit-text');
+      if (banner && text) {
+        text.textContent = `A vehicle just exited your preferred Lot ${lot.id} (${lot.name}) — ${stats.available} spots now available!`;
+        banner.classList.remove('hidden');
+      }
+
+      if (soundAlertEnabled) {
+        playAlertChime();
+      }
+    }
+
+    function dismissPreferredBanner() {
+      document.getElementById('preferred-exit-banner')?.classList.add('hidden');
+    }
+
+    function jumpToLatestAlertLot() {
+      dismissPreferredBanner();
+      jumpToLotOnSatellite(latestAlertLotId);
+    }
+
+    function toggleSoundAlert() {
+      soundAlertEnabled = !soundAlertEnabled;
+      const btn = document.getElementById('btn-sound-alert');
+      if (soundAlertEnabled) {
+        btn.textContent = '🔊 Chime: ON';
+        btn.classList.add('text-emerald-300', 'border-emerald-500/30');
+      } else {
+        btn.textContent = '🔇 Chime: OFF';
+        btn.classList.remove('text-emerald-300', 'border-emerald-500/30');
+      }
+    }
+
+    function playAlertChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12); // A5
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+      } catch (e) {}
+    }
+
+    function prependExitLog(lot, availableCount) {
+      const log = document.getElementById('exit-alert-log');
+      if (!log) return;
+      const timeLabel = formatMinutesToTime(timeTravelMinutes);
+      const isStarred = preferredLots.has(lot.id);
+
+      const entry = document.createElement('div');
+      entry.className = `p-2.5 rounded-xl border ${
+        isStarred ? 'bg-emerald-950/40 border-emerald-500/40' : 'bg-slate-950/80 border-slate-800'
+      } flex items-center justify-between gap-2`;
+      entry.innerHTML = `
+        <div>
+          <div class="font-bold text-white">
+            ${isStarred ? '★ ' : ''}Vehicle exited <strong>Lot ${lot.id}</strong>
+          </div>
+          <div class="text-[11px] text-slate-400">${timeLabel} &bull; ${availableCount} open spots</div>
+        </div>
+        <button onclick="jumpToLotOnSatellite('${lot.id}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-mtu-gold hover:text-slate-950 text-[11px] font-bold transition">
+          Map
+        </button>
+      `;
+      log.prepend(entry);
+    }
+
+    function triggerTestPreferredExit() {
+      const targetId = Array.from(preferredLots)[0] || '17L';
+      setCameraLot(targetId);
+      simulateCameraVehicleEvent('leave');
+    }
+
+    function drawAiCameraFrame() {
+      const canvas = document.getElementById('aiCameraCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const lot = MTU_LOTS.find(l => l.id === cameraLotId) || MTU_LOTS[0];
+      const stats = getLotLiveStats(lot);
+      const isLight = currentAdaTheme === 'light';
+
+      cameraPulsePhase = (cameraPulsePhase + 0.08) % (Math.PI * 2);
+
+      // Pavement Background (adapts cleanly to Light Mode vs Dark Mode)
+      ctx.fillStyle = isLight ? '#cbd5e1' : '#0b1220';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Snow banks if winter weather is active
+      if (currentWeather === 'snow6' || currentWeather === 'blizzard') {
+        ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.96)' : 'rgba(226, 232, 240, 0.85)';
+        ctx.fillRect(0, 0, canvas.width, 18);
+        ctx.fillRect(0, canvas.height - 18, canvas.width, 18);
+      }
+
+      // Draw 2 rows of 8 monitored stalls (16 representative camera stalls)
+      const totalVisStalls = 16;
+      const openVisStalls = Math.max(
+        1,
+        Math.min(totalVisStalls - 1, Math.round((stats.available / Math.max(1, stats.effectiveCap)) * totalVisStalls))
+      );
+
+      const cols = 8;
+      const stallW = 72;
+      const stallH = 92;
+      const startX = 48;
+      const topRowY = 34;
+      const botRowY = 204;
+
+      // Center driving lane markings
+      ctx.strokeStyle = isLight ? '#475569' : '#334155';
+      ctx.setLineDash([14, 10]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(24, 165);
+      ctx.lineTo(canvas.width - 24, 165);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (let i = 0; i < totalVisStalls; i++) {
+        const row = i < cols ? 0 : 1;
+        const col = i % cols;
+        const x = startX + col * (stallW + 8);
+        const y = row === 0 ? topRowY : botRowY;
+        const isOpen = i < openVisStalls;
+
+        // Stall lines
+        ctx.strokeStyle = isLight ? '#64748b' : '#475569';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x, y, stallW, stallH);
+
+        if (isOpen) {
+          // Green AI Bounding Box for OPEN Stall
+          const alpha = 0.22 + 0.08 * Math.sin(cameraPulsePhase);
+          ctx.fillStyle = `rgba(16, 185, 129, ${alpha})`;
+          ctx.fillRect(x + 4, y + 4, stallW - 8, stallH - 8);
+          ctx.strokeStyle = isLight ? '#047857' : '#10b981';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 4, y + 4, stallW - 8, stallH - 8);
+
+          ctx.fillStyle = isLight ? '#065f46' : '#6ee7b7';
+          ctx.font = 'bold 10px Inter, sans-serif';
+          ctx.fillText('OPEN', x + 20, y + 46);
+          ctx.fillStyle = isLight ? '#0f172a' : '#cbd5e1';
+          ctx.font = '9px monospace';
+          ctx.fillText(`S-${String(i + 1).padStart(2, '0')}`, x + 23, y + 60);
+        } else {
+          // Occupied Vehicle + Red/Amber AI Detection Box
+          ctx.fillStyle = isLight ? '#475569' : '#1e293b';
+          ctx.fillRect(x + 12, y + 12, stallW - 24, stallH - 24);
+          ctx.strokeStyle = isLight ? '#be123c' : '#f43f5e';
+          ctx.lineWidth = 1.8;
+          ctx.strokeRect(x + 8, y + 8, stallW - 16, stallH - 16);
+
+          ctx.fillStyle = isLight ? '#ffffff' : '#fda4af';
+          ctx.font = 'bold 9px monospace';
+          ctx.fillText('CAR 99%', x + 15, y + 50);
+        }
+      }
+
+      // Timestamp & Camera Telemetry Footer
+      ctx.fillStyle = isLight ? '#0f172a' : '#94a3b8';
+      ctx.font = '11px monospace';
+      ctx.fillText(
+        `CAM-MTU-${lot.id} | ${formatMinutesToTime(timeTravelMinutes)} | WEATHER: ${WEATHER_CONFIG[currentWeather].label.toUpperCase()}`,
+        16,
+        canvas.height - 6
+      );
+    }
+
+    function renderShuttleRoutes() {
+      const grid = document.getElementById('shuttle-routes-grid');
+      if (!grid) return;
+
+      grid.innerHTML = HUSKY_SHUTTLES.map(route => {
+        return `
+          <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-mtu-gold/15 text-mtu-gold border border-mtu-gold/30">
+                  ${route.badge}
+                </span>
+                <span class="text-xs font-black text-emerald-400">Next: ${route.nextMins} min</span>
+              </div>
+              <h3 class="text-sm font-extrabold text-white">${route.name}</h3>
+              <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">${route.stops}</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between text-[11px]">
+              <span class="text-slate-300 font-semibold">${route.status}</span>
+              <span class="text-slate-400">Following: ${route.followingMins}m</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 10. TAB 5: MTU MOTORIST ASSISTANCE LOGIC
+    // =========================================================================
+    let selectedAssistService = 'Battery Jump';
+
+    function selectAssistanceService(serviceName) {
+      selectedAssistService = serviceName;
+      document.getElementById('assist-chosen-service-label').textContent = serviceName;
+
+      document.querySelectorAll('.assist-service-card').forEach(card => {
+        if (card.dataset.service === serviceName) {
+          card.classList.add('border-2', 'border-amber-400');
+          card.classList.remove('border', 'border-slate-800');
+        } else {
+          card.classList.remove('border-2', 'border-amber-400');
+          card.classList.add('border', 'border-slate-800');
+        }
+      });
+    }
+
+    function onAssistLotChange(lotId) {
+      const lot = MTU_LOTS.find(l => l.id === lotId);
+      if (!lot) return;
+      document.getElementById('assist-selected-lot-badge').textContent = lot.name;
+      document.getElementById('assist-gps-readout').textContent = `${lot.lat.toFixed(5)}, ${lot.lng.toFixed(5)}`;
+    }
+
+    function submitMotoristAssistance() {
+      const lotId = document.getElementById('assist-lot-select').value;
+      const lot = MTU_LOTS.find(l => l.id === lotId) || MTU_LOTS[0];
+      const vehicle = document.getElementById('assist-vehicle-input').value.trim() || 'Student Vehicle (On-Campus)';
+      const phone = document.getElementById('assist-phone-input').value.trim() || 'On-File Campus Number';
+
+      const statusBox = document.getElementById('assist-dispatch-status');
+      statusBox.classList.remove('hidden');
+      statusBox.innerHTML = `
+        <div class="font-extrabold text-emerald-300 text-sm mb-1">
+          ✅ Free MTU Courtesy Patrol Dispatched to ${lot.name}!
+        </div>
+        <div>
+          <strong>Service:</strong> ${selectedAssistService} &bull;
+          <strong>GPS Pin:</strong> ${lot.lat.toFixed(5)}, ${lot.lng.toFixed(5)} &bull;
+          <strong>Vehicle:</strong> ${vehicle} &bull;
+          <strong>Callback:</strong> ${phone}
+        </div>
+        <div class="text-[11px] text-emerald-200/80 mt-1">
+          Estimated arrival: 6&ndash;10 minutes. For immediate life-safety emergencies, call MTU Public Safety at <strong>(906) 487-2216</strong>.
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. TAB SWITCHING, DIRECTORY RENDERING & FORECAST CHART
+    // =========================================================================
+    function setPermitFilter(filter) {
+      activePermitFilter = filter;
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        if (btn.dataset.filter === filter) {
+          btn.classList.remove('bg-slate-800', 'text-slate-200');
+          btn.classList.add('bg-mtu-gold', 'text-slate-950', 'font-extrabold');
+        } else {
+          btn.classList.add('bg-slate-800', 'text-slate-200');
+          btn.classList.remove('bg-mtu-gold', 'text-slate-950', 'font-extrabold');
+        }
+      });
+      updateFilterDropdownButtonLabel();
+      renderLotMarkers();
+      renderDirectory();
+    }
+
+    function setBaseLayer(type) {
+      if (type === 'satellite') {
+        map.removeLayer(streetLayer);
+        satLayer.addTo(map);
+        if (labelsVisible) labelsLayer.addTo(map);
+        document.getElementById('btn-layer-sat').className =
+          'px-2.5 py-1.5 rounded-xl text-xs font-bold bg-mtu-gold text-slate-950 transition';
+        document.getElementById('btn-layer-str').className =
+          'px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-slate-800 transition';
+      } else {
+        map.removeLayer(satLayer);
+        map.removeLayer(labelsLayer);
+        streetLayer.addTo(map);
+        document.getElementById('btn-layer-str').className =
+          'px-2.5 py-1.5 rounded-xl text-xs font-bold bg-mtu-gold text-slate-950 transition';
+        document.getElementById('btn-layer-sat').className =
+          'px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-slate-800 transition';
+      }
+    }
+
+    function toggleLabels() {
+      labelsVisible = !labelsVisible;
+      const btn = document.getElementById('btn-toggle-labels');
+      if (labelsVisible) {
+        labelsLayer.addTo(map);
+        btn.textContent = 'Roads: ON';
+        btn.classList.add('text-emerald-300', 'border-emerald-500/30');
+      } else {
+        map.removeLayer(labelsLayer);
+        btn.textContent = 'Roads: OFF';
+        btn.classList.remove('text-emerald-300', 'border-emerald-500/30');
+      }
+    }
+
+    function toggleBuildings() {
+      bldgsVisible = !bldgsVisible;
+      const btn = document.getElementById('btn-toggle-bldgs');
+      if (bldgsVisible) {
+        bldgLayerGroup.addTo(map);
+        btn.textContent = 'Bldgs: ON';
+        btn.classList.add('text-amber-300', 'border-amber-500/30');
+      } else {
+        map.removeLayer(bldgLayerGroup);
+        btn.textContent = 'Bldgs: OFF';
+        btn.classList.remove('text-amber-300', 'border-amber-500/30');
+      }
+    }
+
+    function flyToZone(lat, lng, zoom) {
+      if (map) map.flyTo([lat, lng], zoom, { duration: 0.75 });
+    }
+
+    function switchTab(tab) {
+      toggleMapFilterDropdown(false);
+      ['map', 'parkmobile', 'directory', 'forecast', 'assistance'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.classList.remove('bg-mtu-gold', 'text-slate-950', 'font-bold', 'shadow');
+        btn.classList.add('text-slate-300', 'font-semibold');
+        btn.setAttribute('aria-selected', 'false');
+      });
+
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-btn-${tab}`);
+      activeBtn.classList.add('bg-mtu-gold', 'text-slate-950', 'font-bold', 'shadow');
+      activeBtn.classList.remove('text-slate-300', 'font-semibold');
+      activeBtn.setAttribute('aria-selected', 'true');
+
+      if (tab === 'map' && map) {
+        setTimeout(() => map.invalidateSize(), 60);
+      } else if (tab === 'parkmobile') {
+        recalculateParkMobileCost();
+      } else if (tab === 'directory') {
+        renderDirectory();
+      } else if (tab === 'forecast') {
+        setCameraLot(cameraLotId);
+        renderPreferredWatchlistPills();
+        renderShuttleRoutes();
+        renderForecastChart();
+      }
+    }
+
+    function renderDirectory() {
+      const query = (document.getElementById('dir-search')?.value || '').toLowerCase();
+      const sortBy = document.getElementById('dir-sort')?.value || 'avail';
+      const pal = getCategoryPalette();
+
+      let filtered = MTU_LOTS.filter(lot => {
+        if (activePermitFilter !== 'ALL' && lot.category !== activePermitFilter) return false;
+        if (adaStallsOnly && (!lot.adaStalls || lot.adaStalls <= 0)) return false;
+        if (!query) return true;
+        return (
+          lot.id.toLowerCase().includes(query) ||
+          lot.name.toLowerCase().includes(query) ||
+          lot.adjacentBldgs.toLowerCase().includes(query) ||
+          lot.street.toLowerCase().includes(query) ||
+          (lot.pmZone && lot.pmZone.includes(query))
+        );
+      });
+
+      filtered.sort((a, b) => {
+        if (sortBy === 'avail') return getLotLiveStats(b).available - getLotLiveStats(a).available;
+        if (sortBy === 'walk') return getLotLiveStats(a).effectiveWalkMin - getLotLiveStats(b).effectiveWalkMin;
+        return a.id.localeCompare(b.id, undefined, { numeric: true });
+      });
+
+      const grid = document.getElementById('directory-grid');
+      if (!grid) return;
+
+      grid.innerHTML = filtered
+        .map(lot => {
+          const stats = getLotLiveStats(lot);
+          const style = pal[lot.category];
+          const statusColor =
+            stats.pctFull >= 90 ? 'text-rose-400' : stats.pctFull >= 75 ? 'text-amber-300' : 'text-emerald-400';
+
+          return `
+            <div class="bg-slate-900/95 border border-slate-800 hover:border-slate-600 rounded-2xl p-4 flex flex-col justify-between transition">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <div class="flex flex-wrap gap-1">
+                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${style.badge}">
+                      ${lot.permitLabel}
+                    </span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30">
+                      ♿ ${lot.adaStalls} ADA
+                    </span>
+                  </div>
+                  <span class="text-sm font-black ${statusColor} shrink-0">${stats.available} / ${stats.effectiveCap}</span>
+                </div>
+                <h3 class="text-base font-extrabold text-white">${lot.name}</h3>
+                <p class="text-xs text-slate-400 mt-0.5 mb-2">📍 ${lot.street} &bull; ~${stats.effectiveWalkMin} min walk</p>
+                <p class="text-xs text-slate-300 mb-3"><strong class="text-slate-400">Near:</strong> ${lot.adjacentBldgs}</p>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button
+                  onclick="jumpToLotOnSatellite('${lot.id}')"
+                  class="py-2 px-2 rounded-xl bg-slate-800 hover:bg-mtu-gold hover:text-slate-950 text-white font-bold text-[11px] transition"
+                >
+                  🛰️ Map
+                </button>
+                <button
+                  onclick="openParkMobileForLot('${lot.id}')"
+                  class="py-2 px-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 hover:text-slate-950 text-emerald-300 font-bold text-[11px] transition"
+                >
+                  🅿️ Park
+                </button>
+                <button
+                  onclick="openCameraForLot('${lot.id}')"
+                  class="py-2 px-2 rounded-xl bg-sky-500/20 hover:bg-sky-400 hover:text-slate-950 text-sky-300 font-bold text-[11px] transition"
+                >
+                  📹 AI Cam
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function jumpToLotOnSatellite(lotId) {
+      switchTab('map');
+      setTimeout(() => selectLot(lotId, true), 120);
+    }
+
+    function updateHeaderAndKpis() {
+      let totalOpen = 0,
+        totalCap = 0;
+      let commOpen = 0,
+        resOpen = 0,
+        guarOpen = 0,
+        visOpen = 0,
+        twoHrOpen = 0;
+
+      MTU_LOTS.forEach(lot => {
+        const s = getLotLiveStats(lot);
+        totalOpen += s.available;
+        totalCap += s.effectiveCap;
+        if (lot.category === 'Commuter') commOpen += s.available;
+        else if (lot.category === 'Resident') resOpen += s.available;
+        else if (lot.category === 'Guaranteed') guarOpen += s.available;
+        else if (lot.category === 'Visitor') visOpen += s.available;
+        else if (lot.category === 'TwoHrFlex') twoHrOpen += s.available;
+      });
+
+      document.getElementById('header-open-count').textContent = `${totalOpen} / ${totalCap}`;
+      document.getElementById('kpi-commuter').textContent = `${commOpen} open`;
+      document.getElementById('kpi-resident').textContent = `${resOpen} open`;
+      document.getElementById('kpi-guaranteed').textContent = `${guarOpen} open`;
+      document.getElementById('kpi-visitor').textContent = `${visOpen} open`;
+      document.getElementById('kpi-twohr').textContent = `${twoHrOpen} open`;
+    }
+
+    function renderForecastChart() {
+      const ctx = document.getElementById('forecastChart');
+      if (!ctx) return;
+      if (forecastChartInstance) forecastChartInstance.destroy();
+
+      const weatherBoostPct = Math.round((WEATHER_CONFIG[currentWeather]?.occBoost || 0) * 100);
+      const bump = arr => arr.map(v => Math.min(98, v + weatherBoostPct));
+      const isLight = currentAdaTheme === 'light';
+      const tickColor = isLight ? '#334155' : '#94a3b8';
+      const legendColor = isLight ? '#0f172a' : '#cbd5e1';
+      const gridColor = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.12)';
+
+      forecastChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['7 AM', '8 AM', '9 AM', '10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM', '4 PM', '5 PM', '7 PM'],
+          datasets: [
+            {
+              label: 'Commuter Lots (10E, 17L, 24, 29, 32)',
+              data: bump([38, 68, 86, 92, 90, 88, 87, 82, 70, 54, 36, 22]),
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.14)',
+              fill: true,
+              tension: 0.35
+            },
+            {
+              label: 'Resident Hall Lots (4, 17U, 21U/L, 23, 26, 31R, DH)',
+              data: bump([88, 84, 82, 81, 82, 83, 82, 83, 85, 87, 89, 91]),
+              borderColor: '#3b82f6',
+              backgroundColor: 'rgba(59, 130, 246, 0.10)',
+              fill: true,
+              tension: 0.35
+            },
+            {
+              label: 'Visitor & 2-Hr Lots (19, 22, 95, 12)',
+              data: bump([20, 42, 65, 78, 84, 88, 80, 74, 62, 48, 40, 35]),
+              borderColor: '#facc15',
+              borderDash: [5, 5],
+              tension: 0.35
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: legendColor, font: { size: 11 } } }
+          },
+          scales: {
+            y: {
+              min: 0,
+              max: 100,
+              ticks: { color: tickColor, callback: v => v + '%' },
+              grid: { color: gridColor }
+            },
+            x: {
+              ticks: { color: tickColor },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    function refreshAllViews() {
+      updateHeaderAndKpis();
+      renderLotMarkers();
+      selectLot(selectedLotId, false);
+      renderDirectory();
+      recalculateParkMobileCost();
+      if (!document.getElementById('view-forecast').classList.contains('hidden')) {
+        setCameraLot(cameraLotId);
+        renderForecastChart();
+      }
+    }
+
+    // =========================================================================
+    // 12. BOOTSTRAP ON DOM CONTENT LOADED
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      populateParkMobileSelects();
+      initMap();
+      updateHeaderAndKpis();
+      renderDirectory();
+      renderPreferredWatchlistPills();
+      renderShuttleRoutes();
+
+      // Seed initial exit log entry
+      const initialLot = MTU_LOTS.find(l => l.id === '17L');
+      if (initialLot) {
+        prependExitLog(initialLot, getLotLiveStats(initialLot).available);
+      }
+
+      // Close click-down map filter menu when clicking outside
+      document.addEventListener('click', e => {
+        const wrapper = document.getElementById('map-controls-wrapper');
+        if (wrapper && !wrapper.contains(e.target)) {
+          toggleMapFilterDropdown(false);
+        }
+      });
+
+      // Animate AI Vision Camera bounding boxes when Forecast tab is open
+      setInterval(() => {
+        if (!document.getElementById('view-forecast').classList.contains('hidden')) {
+          drawAiCameraFrame();
+        }
+      }, 650);
+    });
+  </script>
+</body>
+</html>
